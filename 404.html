@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forescout NAC - Lab pas à pas : siège, usine OT/IoT, agence SD-WAN, VPN et Azure</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600&display=swap">
+<style>
+:root{--blue:#009DEA;--dark:#002F70;--slate:#415464;--orange:#D85204;--gray:#F2F2F2;--ink:#1d2733;--bg:#fff;--card:#fff;--line:#dfe4ea;--code:#0b1b33}
+@media(prefers-color-scheme:dark){:root{--ink:#e6ebf1;--bg:#0c1522;--card:#12202f;--line:#25374a;--gray:#162434;--code:#050d18}}
+*{box-sizing:border-box}body{margin:0;font-family:"Open Sans",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+h1,h2,h3{font-family:Montserrat,Arial,sans-serif;margin:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.top{background:#002F70;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;border-bottom:4px solid #009DEA}
+header.top img{height:30px}
+header.top .t{font-family:Montserrat,Arial,sans-serif;font-weight:700;font-size:18px}
+header.top .s{font-size:13px;opacity:.85}
+.prog{height:6px;background:var(--line);position:sticky;top:0;z-index:5}.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+</style>
+<header class="top"><img alt="Forescout" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI3LjIuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCAxMjgwIDE3NCIgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgMTI4MCAxNzQ7IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbDojMDA5Q0U5O30KCS5zdDF7ZmlsbDojRkZGRkZGO30KPC9zdHlsZT4KPGc+Cgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTA2LjEsMTQ5LjFsLTkxLjgtNDEuNkMyLjksMTAyLjMtMi4xLDg4LjksMyw3Ny41YzIuMy01LDYuMy05LDExLjItMTEuMkwxMDYsMjQuN2wxMS4zLDI0LjlMMzUuMiw4Ni44CgkJbDgyLjIsMzcuM0wxMDYuMSwxNDkuMXoiLz4KCTxnPgoJCTxnPgoJCQk8Zz4KCQkJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0zMjEuMSw0Mi4xaC00OC44Yy01LjcsMC05LjcsMS4xLTExLjksMy4zYy0yLjMsMi4yLTIuNCw1LjktMi40LDExLjN2MTkuOGg0OWwwLjEsMjMuOEgyNTh2NTYuNWgtMjdWNDYuNAoJCQkJCWMwLTEwLjIsMi4yLTE3LjQsNi43LTIxLjZzMTIuMi02LjQsMjMtNi40aDYwLjRWNDIuMXoiLz4KCQkJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik00NDAuOCw4MS4xdjEwLjRjMCwyMy00LjMsMzkuNy0xMyw1MC4xYy04LjcsMTAuNC0yMi42LDE1LjYtNDEuNywxNS42cy0zMi45LTUuMi00MS41LTE1LjYKCQkJCQljLTguNS0xMC40LTEyLjgtMjcuMy0xMi44LTUwLjZWODFjMC0yMS4zLDQuMy0zNy4xLDEzLTQ3LjVzMjIuNC0xNS42LDQxLjItMTUuNmMxOC44LDAsMzIuNiw1LjMsNDEuNSwxNS44CgkJCQkJUzQ0MC44LDU5LjksNDQwLjgsODEuMXogTTQxNS40LDkwLjl2LTcuMmMwLTEyLjQtMS41LTIyLjItNC42LTI5LjZjLTMuNi04LjUtMTEuMy0xMi44LTIzLjItMTIuOGMtMTIsMC0xOS44LDQuMy0yMy40LDEyLjgKCQkJCQljLTMsNy00LjQsMTYuOC00LjQsMjkuNnY3LjJjMCwxNi42LDIuMywyNy45LDcsMzMuN2MyLjEsMi43LDQuOSw0LjksOCw2LjNjNCwxLjgsOC40LDIuNywxMi44LDIuNmM0LjQsMC4xLDguNy0wLjcsMTIuNy0yLjUKCQkJCQljMy4xLTEuNCw1LjktMy41LDguMS02LjJjMi4xLTIuOSwzLjYtNi4yLDQuNC05LjdDNDE0LjUsMTA4LjgsNDE1LjQsMTAwLjcsNDE1LjQsOTAuOUw0MTUuNCw5MC45eiIvPgoJCQkJPHBhdGggY2xhc3M9InN0MSIgZD0iTTU2OS40LDE1Ni44aC0zMS44TDUxMC44LDEwNmgtMTkuMnY1MC44aC0yN1Y0OC4xYzAtMTAuNCwyLjQtMTcuOSw3LjItMjIuN2M0LjgtNC43LDEyLjgtNy4xLDI0LjEtNy4xCgkJCQkJaDIyLjljMTMuNywwLDI0LjcsNC4yLDMyLjgsMTIuNXMxMi4yLDE5LDEyLjIsMzEuOGMwLDkuMy0yLjQsMTcuNC03LjMsMjQuMmMtNC45LDYuOC0xMC45LDExLjUtMTgsMTQuMUw1NjkuNCwxNTYuOHoKCQkJCQkgTTUzMC45LDc2LjRjMy43LTMuOSw1LjUtOC44LDUuNS0xNC43cy0xLjgtMTAuNi01LjMtMTQuMnMtOC4zLTUuNC0xNC4yLTUuNGgtMTMuNGMtOCwwLTEyLDQuMS0xMiwxMi4ydjI4aDI1LjMKCQkJCQlDNTIyLjEsODIuNCw1MjcuMiw4MC4zLDUzMC45LDc2LjRMNTMwLjksNzYuNHoiLz4KCQkJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik02NzYuNywxNTYuOEg2MjhjLTE1LjYsMC0yNi41LTIuNy0zMi44LTguMWMtNi4zLTUuNC05LjQtMTQuOS05LjQtMjguNVY0MC40YzAtMTIuMiw5LjktMjIuMSwyMi4xLTIyLjEKCQkJCQloNjguOXYyMy44aC02My45djMyLjhoNDQuNmwtMC4xLDIzLjhoLTQ0LjZ2MjAuMmMwLDUuNCwxLjIsOS4xLDMuNywxMS4xYzIuNSwyLDYuOSwzLjEsMTMuNCwzLjFoNDYuOXYyMy43SDY3Ni43eiIvPgoJCQkJPHBhdGggY2xhc3M9InN0MSIgZD0iTTc5NC44LDExNS42YzAsMTMtNC44LDIzLjItMTQuMywzMC42cy0yMS43LDExLjEtMzYuNSwxMS4xYy0xMS43LDAtMjMtMy4yLTM0LTkuNgoJCQkJCWMtNS42LTMuNS0xMC4yLTguNC0xMy4zLTE0LjJjLTMuNS02LjQtNS4zLTEzLjYtNS4yLTIwLjlsMjQuMy0xLjJjMCw2LjksMywxMi40LDguOSwxNi4yYzUuOCwzLjgsMTIuNyw1LjgsMTkuNyw1LjgKCQkJCQljMTYuMSwwLDI0LjEtNS43LDI0LjEtMTdjMC05LjMtNS41LTE0LjctMTYuNC0xNi40bC0yMi40LTIuM2MtMTEuMi0xLjctMjAuMS01LjctMjYuNi0xMmMtNi42LTYuMy05LjgtMTUuNC05LjgtMjcuMgoJCQkJCXM0LjctMjEuNiwxNC4xLTI5LjNjOS40LTcuNywyMS4zLTExLjYsMzUuNi0xMS42czI1LjksMy42LDM0LjYsMTAuOWM4LjgsNy4zLDEzLjEsMTYuNiwxMy4xLDI4LjFsLTIzLjksMS4yCgkJCQkJYy0yLjItMTEuMi05LjctMTYuOC0yMi42LTE2LjhjLTcuOCwwLTE0LDEuNy0xOC40LDVzLTYuNyw3LjMtNi43LDExLjlzMS42LDguMiw0LjgsMTAuOGMzLjQsMi43LDcuNiw0LjQsMTIsNC45bDIyLDIuMwoJCQkJCUM3ODIuNSw3OS4yLDc5NC44LDkyLjQsNzk0LjgsMTE1LjZ6Ii8+CgkJCQk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNODg3LjIsMTAyLjhoMjUuMWMwLDE3LjItNC40LDMwLjQtMTMuMiwzOS42cy0yMS4zLDEzLjgtMzcuNCwxMy44Yy0zNS40LDAtNTMuMS0yMC4zLTUzLjEtNjAuOFY4NAoJCQkJCWMwLTMxLjksOS4xLTUyLDI3LjItNjBjNy4xLTMuMywxNS44LTQuOSwyNS45LTQuOWMxNC44LDAsMjYuOCwzLjksMzYuMSwxMS44czEzLjksMTkuMywxMy45LDM0LjJoLTI1LjMKCQkJCQljLTEuNC03LjQtNC0xMy4xLTcuNi0xNi45Yy0zLjYtMy44LTkuMy01LjctMTcuMS01LjdjLTkuMSwwLTE1LjgsMi44LTIwLjIsOC4zYy0zLjEsMy45LTQuOSwxMC42LTUuNCwyMC4xCgkJCQkJYy0wLjMsMy0wLjQsNy4xLTAuNCwxMi4zVjk1YzAsMTQuNSwyLjEsMjQuNCw2LjIsMjkuN2M0LjMsNS4zLDEwLjksOCwxOS45LDhzMTUuMi0yLjQsMTguNy03LjMKCQkJCQlDODg0LDEyMC41LDg4Ni4yLDExMyw4ODcuMiwxMDIuOHoiLz4KCQkJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0xMDM1LjYsODEuMXYxMC40YzAsMjMtNC4zLDM5LjctMTMsNTAuMWMtOC43LDEwLjQtMjIuNiwxNS42LTQxLjcsMTUuNmMtMTkuMSwwLTMyLjktNS4yLTQxLjUtMTUuNgoJCQkJCWMtOC41LTEwLjQtMTIuOC0yNy4zLTEyLjgtNTAuNlY4MWMwLTIxLjMsNC4zLTM3LjEsMTMtNDcuNXMyMi40LTE1LjYsNDEuMi0xNS42czMyLjYsNS4zLDQxLjUsMTUuOAoJCQkJCUMxMDMxLjIsNDQuMSwxMDM1LjYsNTkuOSwxMDM1LjYsODEuMXogTTEwMDkuNCw5MC45di03LjJjMC0xMi40LTEuNS0yMi4yLTQuNi0yOS42Yy0zLjYtOC41LTExLjMtMTIuOC0yMy4yLTEyLjgKCQkJCQljLTEyLDAtMTkuOCw0LjMtMjMuNCwxMi44Yy0zLDctNC40LDE2LjgtNC40LDI5LjZ2Ny4yYzAsMTYuNiwyLjMsMjcuOSw3LDMzLjdjMi4xLDIuNyw0LjksNC45LDgsNi4zYzguMSwzLjQsMTcuMywzLjUsMjUuNCwwLjEKCQkJCQljMy4xLTEuNCw1LjktMy41LDguMS02LjJjMi4xLTIuOSwzLjYtNi4yLDQuNC05LjdDMTAwOC41LDEwOC44LDEwMDkuNCwxMDAuNywxMDA5LjQsOTAuOUwxMDA5LjQsOTAuOXoiLz4KCQkJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0xMTYxLDE4LjR2OTAuM2MwLDE0LjktNSwyNi43LTE1LjEsMzUuM2MtMTAuMSw4LjYtMjIuNSwxMi45LTM3LjMsMTIuOXMtMjcuMi00LjMtMzcuMy0xMi45CgkJCQkJYy0xMC4xLTguNi0xNS4xLTIwLjQtMTUuMS0zNS4zVjE4LjRoMjd2ODkuM2MwLDguNSwyLjMsMTQuOCw2LjksMTljNC42LDQuMiwxMC44LDYuMywxOC40LDYuM3MxMy44LTIuMSwxOC41LTYuM3M3LTEwLjUsNy0xOQoJCQkJCVYxOC40SDExNjF6Ii8+CgkJCQk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMTI3OC4xLDQzaC0zNi45djExMy45aC0yNy45VjQzaC0zNS4yVjE4LjRoMTAwVjQzeiIvPgoJCQk8L2c+CgkJPC9nPgoJPC9nPgoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTE1MS44LDg2LjhjMCwyNi4xLTYuNiw1MS44LTE5LjIsNzQuNmwyNS4xLDExLjJjMTQuMS0yNi40LDIxLjUtNTUuOSwyMS41LTg1LjhTMTcxLjgsMjcuNCwxNTcuNywxCgkJbC0yNS4xLDExLjJDMTQ1LjIsMzUsMTUxLjgsNjAuNywxNTEuOCw4Ni44eiIvPgoJPHBhdGggY2xhc3M9InN0MSIgZD0iTTEyNzUuNywxNTMuOWMtNC4zLDQuMi0xMS4yLDQuMi0xNS40LTAuMWMtMi4xLTIuMS0zLjItNC45LTMuMi03LjhjLTAuMS0zLDEuMi02LDMuNC04YzItMS45LDQuNy0zLDcuNS0zCgkJYzYsMCwxMC45LDQuOSwxMC45LDExQzEyNzksMTQ5LDEyNzcuOCwxNTEuOCwxMjc1LjcsMTUzLjlMMTI3NS43LDE1My45eiBNMTI2MS43LDEzOS44Yy0xLjcsMS43LTIuNiwzLjktMi42LDYuMwoJCWMwLDIuNCwwLjksNC44LDIuNyw2LjRjMy41LDMuNSw5LjEsMy41LDEyLjcsMC4xYzAsMCwwLDAsMC4xLTAuMWMxLjctMS43LDIuNy00LDIuNi02LjRjMC0yLjQtMC45LTQuNy0yLjYtNi4zCgkJYy0zLjQtMy41LTktMy43LTEyLjUtMC4zQzEyNjEuOSwxMzkuNiwxMjYxLjgsMTM5LjcsMTI2MS43LDEzOS44TDEyNjEuNywxMzkuOHogTTEyNjMuMywxNTIuMnYtMTIuMWgzLjRoMi41CgkJYzAuOCwwLDEuNiwwLjIsMi40LDAuNmMxLjEsMC42LDEuNywxLjcsMS42LDIuOWMwLjEsMC44LTAuMiwxLjYtMC44LDIuMmMtMC42LDAuNS0xLjMsMC43LTIuMSwwLjhjMC42LDAuMSwxLjIsMC4zLDEuNywwLjcKCQljMC44LDAuNywxLjIsMS43LDEuMSwyLjd2MS4xYzAsMC4xLDAsMC4yLDAsMC40YzAsMC4xLDAsMC4yLDAuMSwwLjRsMC4xLDAuM2gtM2MtMC4xLTAuNi0wLjItMS4xLTAuMi0xLjdjMC0wLjUtMC4xLTEtMC4yLTEuNQoJCWMtMC4xLTAuNC0wLjUtMC43LTAuOS0wLjljLTAuMy0wLjEtMC43LTAuMi0xLjEtMC4yaC0wLjdoLTAuN3Y0LjNIMTI2My4zeiBNMTI2OS4xLDE0Mi40Yy0wLjYtMC4yLTEuMi0wLjMtMS44LTAuM2gtMC44djMuNWgxLjIKCQljMC42LDAsMS4yLTAuMSwxLjctMC40YzAuNC0wLjMsMC43LTAuOSwwLjYtMS40QzEyNzAuMSwxNDMuMiwxMjY5LjcsMTQyLjYsMTI2OS4xLDE0Mi40TDEyNjkuMSwxNDIuNHoiLz4KPC9nPgo8L3N2Zz4K"><div><div class="t">Forescout - Comprendre la plateforme, pas à pas</div><div class="s">Discover, Classify, Assess, Control, Govern, appliqués au cas réel de Valdorane Laboratoires (siège, usine OT / IoT, agence SD-WAN, VPN, Azure) - eyeSight 9.1.x - client fictif</div></div></header>
+<div class="prog" aria-hidden="true"><i id="bar"></i></div>
+
+<style>
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:0;max-width:1400px;margin:0 auto}
+nav.side{position:sticky;top:6px;align-self:start;height:calc(100vh - 6px);overflow:auto;padding:18px 14px;border-right:1px solid var(--line)}
+nav.side h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin:0 0 10px}
+nav.side button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;cursor:pointer}
+nav.side button:hover{background:var(--gray)}
+nav.side button.on{background:#009DEA;color:#fff}
+nav.side .n{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--blue);display:grid;place-items:center;font-size:12px;font-weight:700}
+nav.side button.on .n{border-color:#fff}
+nav.side button.done .n{background:var(--blue);color:#fff}
+nav.side button.done.on .n{background:#fff;color:var(--blue)}
+main{padding:22px 28px 60px;min-width:0}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}nav.side{position:static;height:auto;display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}nav.side h2{display:none}nav.side button{white-space:nowrap;width:auto}main{padding:18px 16px 50px}}
+</style>
+<div class="wrap">
+<nav class="side" id="nav"><h2>Sommaire</h2></nav>
+<main>
+
+<style>
+.topo{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px;margin-bottom:18px}
+.topo svg{width:100%;height:auto;display:block}
+.topo .nd rect.b{fill:#fff;stroke:#415464;stroke-width:1.5}
+.topo .nd text{font:600 11px Arial,sans-serif;fill:#002F70}
+.topo .nd text.s{font-weight:400;font-size:9.5px;fill:#415464}
+.topo .zone{fill:#F2F2F2;stroke:#9aa7b5;stroke-dasharray:5 4}
+.topo .zl{font:700 10.5px Montserrat,Arial,sans-serif;fill:#415464}
+.topo .ed{stroke:#002F70;stroke-width:2;fill:none}
+.topo .ed.span{stroke:#009DEA;stroke-width:3;stroke-dasharray:7 4}
+.topo .ed.resp{stroke:#2A55A6;stroke-width:2.5}
+.topo .ed.dash{stroke:#8A97A5;stroke-dasharray:4 4}
+.topo.focus .nd,.topo.focus .ed{opacity:.18;transition:opacity .25s}
+.topo.focus .nd.hl,.topo.focus .ed.hl{opacity:1}
+.topo .nd.hl rect.b{stroke:#009DEA;stroke-width:3}
+.topo .ed.hl{stroke-width:4}
+.topo .vm rect.b{fill:#009DEA;stroke:#009DEA}.topo .vm text{fill:#fff}.topo .vm text.s{fill:#e6f5fd}
+.topo .pkt{fill:#D85204}
+@media(prefers-color-scheme:dark){.topo .nd rect.b{fill:#0f2133;stroke:#8aa3bd}.topo .nd text{fill:#dfe8f2}.topo .nd text.s{fill:#a9b8c8}.topo .zone{fill:#0f1c2b;stroke:#3a4d62}.topo .zl{fill:#9fb2c6}.topo .ed{stroke:#9ec2ee}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--slate);padding:4px 8px 6px}
+.legend span::before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid;margin-right:6px;vertical-align:middle}
+.lg1::before{border-color:#009DEA!important;border-top-style:dashed!important}.lg2::before{border-color:#2A55A6!important}.lg3::before{border-color:#002F70!important}.lg4::before{border-color:#8A97A5!important;border-top-style:dashed!important}
+</style>
+<div class="topo" id="topo">
+<svg viewBox="-107.4 -470 1750.8 1210" role="img" aria-label="Architecture complète : siège avec trois niveaux, datacenter avec Forescout, usine OT et IoT, agence SD-WAN, nomades VPN et Azure">
+<rect class="zone" x="10" y="10" width="650" height="670" rx="10"/><text class="zl" x="350" y="30">SIÈGE (COURBEVOIE) - 3 NIVEAUX</text><text class="zlo" x="350" y="48">SIÈGE</text>
+<rect class="zone" x="680" y="10" width="410" height="670" rx="10"/><text class="zl" x="692" y="30">DATACENTER : SERVICES + FORESCOUT</text><text class="zlo" x="692" y="48">DATACENTER</text>
+
+<rect class="zone" x="10" y="-420" width="250" height="290" rx="10"/><text class="zl" x="22" y="-400">NOMADES (VPN)</text><text class="zlo" x="22" y="-386">NOMADES VPN</text>
+<rect class="zone" x="280" y="-420" width="420" height="290" rx="10"/><text class="zl" x="292" y="-400">AGENCE LYON (SD-WAN)</text><text class="zlo" x="292" y="-386">AGENCE SD-WAN</text>
+<rect class="zone az" x="720" y="-420" width="816" height="290" rx="10"/><text class="zl" x="732" y="-400">MICROSOFT AZURE (FRANCE CENTRAL)</text><text class="zlo" x="732" y="-386">AZURE</text>
+<rect class="zone ot" x="1110" y="10" width="426" height="670" rx="10"/><text class="zl" x="1122" y="30">USINE OT / IoT (MODÈLE DE PURDUE)</text><text class="zlo" x="1122" y="44">USINE OT / IoT</text>
+<g class="nd" id="n-fw" data-p="5 10 11 12 13"><rect class="b" x="90" y="110" width="250" height="60" rx="8"/><text x="215" y="132" text-anchor="middle">fw-par-01 / 02 - FortiGate (HA)</text><text class="s" x="215" y="148" text-anchor="middle">pare-feu, hub SD-WAN, VPN nomades</text><text class="s" x="215" y="162" text-anchor="middle">zones : USERS, SERVERS, MGMT, DMZ, OT</text></g>
+<g class="nd" id="n-dmz" data-p="5"><rect class="b" x="400" y="110" width="120" height="60" rx="8"/><text x="460" y="136" text-anchor="middle">DMZ</text><text class="s" x="460" y="152" text-anchor="middle">web, proxy</text></g>
+<g class="nd" id="n-core" data-p="3 5 10 11 12 13 14"><rect class="b" x="90" y="210" width="250" height="60" rx="8"/><text x="215" y="232" text-anchor="middle">core-par-01 / 02 - L3 (VSS / paire)</text><text class="s" x="215" y="248" text-anchor="middle">OSPF area 0 - SVI VLAN 10-60, 99, 100</text><text class="s" x="215" y="262" text-anchor="middle">ACL entre zones, route vers FW</text></g>
+<g class="nd" id="n-wlc" data-p="4 14"><rect class="b" x="420" y="210" width="150" height="60" rx="8"/><text x="495" y="232" text-anchor="middle">wlc-par-01 / 02</text><text class="s" x="495" y="248" text-anchor="middle">Catalyst 9800 (HA SSO)</text><text class="s" x="495" y="262" text-anchor="middle">commutation centrale</text></g>
+<g class="nd" id="n-d1" data-p="2 3 14"><rect class="b" x="70" y="320" width="130" height="70" rx="8"/><text x="135" y="344" text-anchor="middle">dist-par-01</text><text class="s" x="135" y="360" text-anchor="middle">Catalyst 9500</text><text class="s" x="135" y="375" text-anchor="middle">SPAN, helper DHCP</text></g>
+<g class="nd" id="n-d2" data-p="2 3"><rect class="b" x="230" y="320" width="130" height="70" rx="8"/><text x="295" y="344" text-anchor="middle">dist-par-02</text><text class="s" x="295" y="360" text-anchor="middle">Catalyst 9500</text><text class="s" x="295" y="375" text-anchor="middle">SPAN, helper DHCP</text></g>
+<g class="nd" id="n-a1" data-p="3 8 14"><rect class="b" x="60" y="440" width="110" height="70" rx="8"/><text x="115" y="464" text-anchor="middle">sw-par-acc-01</text><text class="s" x="115" y="480" text-anchor="middle">étage 1 (stack 9300)</text><text class="s" x="115" y="495" text-anchor="middle">SNMP v3, LLDP</text></g>
+<g class="nd" id="n-a2" data-p="3 8"><rect class="b" x="185" y="440" width="110" height="70" rx="8"/><text x="240" y="464" text-anchor="middle">sw-par-acc-02</text><text class="s" x="240" y="480" text-anchor="middle">étage 2 (stack 9300)</text><text class="s" x="240" y="495" text-anchor="middle">SNMP v3, LLDP</text></g>
+<g class="nd" id="n-a3" data-p="3 4 8"><rect class="b" x="310" y="440" width="110" height="70" rx="8"/><text x="365" y="464" text-anchor="middle">sw-par-acc-03</text><text class="s" x="365" y="480" text-anchor="middle">étage 3 + PoE</text><text class="s" x="365" y="495" text-anchor="middle">ports des APs</text></g>
+<g class="nd" id="n-ap" data-p="4 8 14"><rect class="b" x="445" y="440" width="125" height="70" rx="8"/><text x="507" y="468" text-anchor="middle">Points d'accès</text><text class="s" x="507" y="484" text-anchor="middle">tunnel CAPWAP</text><text class="s" x="507" y="499" text-anchor="middle">vers le WLC</text></g>
+<g class="nd" id="n-epA" data-p="8 14"><rect class="b" x="60" y="570" width="235" height="80" rx="8"/><text x="177" y="595" text-anchor="middle">Endpoints filaires</text><text class="s" x="177" y="612" text-anchor="middle">Postes VLAN 10 - VoIP VLAN 40</text><text class="s" x="177" y="627" text-anchor="middle">Imprimantes / IoT VLAN 50</text><text class="s" x="177" y="642" text-anchor="middle">~1 200 hôtes</text></g>
+<g class="nd" id="n-epB" data-p="8"><rect class="b" x="310" y="570" width="110" height="80" rx="8"/><text x="365" y="598" text-anchor="middle">IoT / GTB</text><text class="s" x="365" y="615" text-anchor="middle">caméras, badges</text><text class="s" x="365" y="630" text-anchor="middle">VLAN 50</text></g>
+<g class="nd" id="n-epC" data-p="4 8 14"><rect class="b" x="445" y="570" width="125" height="80" rx="8"/><text x="507" y="598" text-anchor="middle">Clients Wi-Fi</text><text class="s" x="507" y="615" text-anchor="middle">Corp VLAN 20</text><text class="s" x="507" y="630" text-anchor="middle">Invités VLAN 60</text></g>
+
+<g class="nd" id="n-svc" data-p="5 6 7 10 11 12 13 14"><rect class="b" x="700" y="110" width="370" height="150" rx="8"/><text x="885" y="134" text-anchor="middle">Zone serveurs et services (VLAN 30 / 99 / 100)</text><text class="s" x="885" y="156" text-anchor="middle">dc-par-01 / 02 : AD, DNS, DHCP (10.10.30.10 / .11)</text><text class="s" x="885" y="173" text-anchor="middle">ntp-par-01 10.10.30.12 - smtp-par-01 10.10.30.25</text><text class="s" x="885" y="190" text-anchor="middle">adm-par-01 : console Forescout 10.10.99.50</text><text class="s" x="885" y="215" text-anchor="middle">Passerelle FS-MGMT 10.10.100.1 (VLAN 100)</text><text class="s" x="885" y="232" text-anchor="middle">ACL : seuls les flux utiles vers eth0</text></g>
+<g class="nd" id="n-fs1" data-p="2 6 7 8 9 14"><g class="vm"><rect class="b" x="700" y="285" width="150" height="85" rx="8"/><text x="775" y="307" text-anchor="middle">fs-ca-par-01</text><text class="s" x="775" y="322" text-anchor="middle">Appliance VM - esx-par-fs-01</text><text class="s" x="775" y="338" text-anchor="middle">eth0 10.10.100.21 (mgmt)</text><text class="s" x="775" y="353" text-anchor="middle">eth1 Monitor - eth2 Response</text></g></g>
+<g class="nd" id="n-fs2" data-p="2 6 7 8 9"><g class="vm"><rect class="b" x="700" y="395" width="150" height="85" rx="8"/><text x="775" y="417" text-anchor="middle">fs-ca-par-02</text><text class="s" x="775" y="432" text-anchor="middle">Appliance VM - esx-par-fs-02</text><text class="s" x="775" y="448" text-anchor="middle">eth0 10.10.100.22 (mgmt)</text><text class="s" x="775" y="463" text-anchor="middle">eth1 Monitor - eth2 Response</text></g></g>
+<g class="nd" id="n-em" data-p="6 7 9 10 11 12 13"><g class="vm"><rect class="b" x="900" y="285" width="170" height="85" rx="8"/><text x="985" y="310" text-anchor="middle">fs-em-par-01</text><text class="s" x="985" y="326" text-anchor="middle">Enterprise Manager (VM)</text><text class="s" x="985" y="342" text-anchor="middle">10.10.100.10</text><text class="s" x="985" y="357" text-anchor="middle">gère les 2 appliances</text></g></g>
+<g class="nd" id="n-vc" data-p="6"><rect class="b" x="900" y="500" width="170" height="85" rx="8"/><text x="985" y="525" text-anchor="middle">vcsa-par-01</text><text class="s" x="985" y="541" text-anchor="middle">vCenter 8.0 U2 - 10.10.99.5</text><text class="s" x="985" y="557" text-anchor="middle">vDS dvs-par-fs-01</text><text class="s" x="985" y="572" text-anchor="middle">2 hôtes membres</text></g>
+<text class="zs" x="700" y="608">Hôtes ESXi dédiés : esx-par-fs-01 et esx-par-fs-02</text>
+<text class="zs" x="700" y="656">un hôte par distribution (la VM reste sur son hôte)</text>
+<text class="zs" x="700" y="640">vmnic4 = copie SPAN, vmnic5 = Response</text>
+<g class="nd" id="n-inet" data-p="5 10 11 12 13"><rect class="b" x="40" y="-85" width="1470" height="45" rx="20"/><text x="775" y="-67" text-anchor="middle">Internet</text><text class="s" x="775" y="-53" text-anchor="middle">underlay du SD-WAN (fibre, 4G) - nomades - Azure - licence et mises à jour</text></g>
+<g class="nd" id="n-vpn1" data-p="12"><rect class="b" x="20" y="-350" width="110" height="65" rx="8"/><text x="75" y="-333" text-anchor="middle">Poste géré</text><text class="s" x="75" y="-319" text-anchor="middle">Windows 11</text><text class="s" x="75" y="-306" text-anchor="middle">FortiClient</text><text class="s" x="75" y="-293" text-anchor="middle">SecureConnector</text></g>
+<g class="nd" id="n-vpn2" data-p="12"><rect class="b" x="140" y="-350" width="110" height="52" rx="8"/><text x="195" y="-333" text-anchor="middle">Poste non géré</text><text class="s" x="195" y="-319" text-anchor="middle">BYOD, 4G, hôtel</text><text class="s" x="195" y="-306" text-anchor="middle">FortiClient seul</text></g>
+<text class="zs" x="22" y="-250">Pool VPN : 10.10.200.0/24</text>
+<text class="zs" x="22" y="-236">Authentification : RADIUS (NPS) + MFA</text>
+<text class="zs" x="22" y="-216">Le trafic entre par le firewall,</text>
+<text class="zs" x="22" y="-202">pas par une distribution : pas de SPAN</text>
+<g class="nd" id="n-lyo-ep" data-p="11"><rect class="b" x="300" y="-385" width="170" height="52" rx="8"/><text x="385" y="-368" text-anchor="middle">Postes et imprimante</text><text class="s" x="385" y="-354" text-anchor="middle">VLAN 10 et 50</text><text class="s" x="385" y="-341" text-anchor="middle">DHCP local (FortiGate)</text></g>
+<g class="nd" id="n-lyo-ap" data-p="11"><rect class="b" x="490" y="-385" width="190" height="52" rx="8"/><text x="585" y="-368" text-anchor="middle">AP FlexConnect + Wi-Fi</text><text class="s" x="585" y="-354" text-anchor="middle">commutation locale</text><text class="s" x="585" y="-341" text-anchor="middle">gérés par wlc-par-01</text></g>
+<g class="nd" id="n-lyo-sw" data-p="11"><rect class="b" x="300" y="-290" width="170" height="52" rx="8"/><text x="385" y="-273" text-anchor="middle">sw-lyo-01</text><text class="s" x="385" y="-259" text-anchor="middle">Catalyst 9200L</text><text class="s" x="385" y="-246" text-anchor="middle">SNMP v3, LLDP</text></g>
+<g class="nd vm" id="n-lyo-fs" data-p="11"><rect class="b" x="490" y="-303" width="190" height="65" rx="8"/><text x="585" y="-286" text-anchor="middle">fs-ca-lyo-01</text><text class="s" x="585" y="-272" text-anchor="middle">petit modèle ou VM</text><text class="s" x="585" y="-259" text-anchor="middle">eth0 10.20.1.21 (gestion)</text><text class="s" x="585" y="-246" text-anchor="middle">eth1 : copie SPAN</text></g>
+<g class="nd" id="n-lyo-fw" data-p="11"><rect class="b" x="300" y="-218" width="380" height="65" rx="8"/><text x="490" y="-201" text-anchor="middle">fw-lyo-01 - FortiGate 60F</text><text class="s" x="490" y="-187" text-anchor="middle">SD-WAN : WAN1 fibre, WAN2 4G</text><text class="s" x="490" y="-174" text-anchor="middle">overlay IPsec vers fw-par (hub)</text><text class="s" x="490" y="-161" text-anchor="middle">DHCP local, zone LAN</text></g>
+<g class="nd" id="n-azvm" data-p="13"><rect class="b" x="735" y="-380" width="250" height="65" rx="8"/><text x="860" y="-363" text-anchor="middle">vnet-prod (10.51.0.0/22)</text><text class="s" x="860" y="-349" text-anchor="middle">vm-web-01, vm-app-01 (Linux)</text><text class="s" x="860" y="-336" text-anchor="middle">vm-sql-01 (Windows)</text><text class="s" x="860" y="-323" text-anchor="middle">tags : env, owner</text></g>
+<g class="nd" id="n-azfw" data-p="13"><rect class="b" x="735" y="-235" width="250" height="65" rx="8"/><text x="860" y="-218" text-anchor="middle">fgt-az-01 (FortiGate-VM)</text><text class="s" x="860" y="-204" text-anchor="middle">ou passerelle VPN Azure</text><text class="s" x="860" y="-191" text-anchor="middle">IPsec site à site + BGP vers fw-par</text><text class="s" x="860" y="-178" text-anchor="middle">NSG sur chaque sous-réseau</text></g>
+<g class="nd" id="n-azapi" data-p="13"><rect class="b" x="1010" y="-235" width="510" height="65" rx="8"/><text x="1265" y="-218" text-anchor="middle">Plan de contrôle Azure (API publique)</text><text class="s" x="1265" y="-204" text-anchor="middle">Entra ID : login.microsoftonline.com</text><text class="s" x="1265" y="-191" text-anchor="middle">Resource Manager : management.azure.com</text><text class="s" x="1265" y="-178" text-anchor="middle">lecture seule via un principal de service</text></g>
+<text class="zs" x="1010" y="-375">Ce que Forescout lit par l&#x27;API Azure :</text>
+<text class="zs" x="1010" y="-360">machines virtuelles, VNets, routes, tags, abonnements.</text>
+<text class="zs" x="1010" y="-338">Pas de SPAN dans Azure : la visibilité vient de l&#x27;API.</text>
+<text class="zs" x="1010" y="-323">Le tunnel IPsec porte le trafic applicatif, pas la découverte.</text>
+<g class="nd" id="n-ind-fw" data-p="10"><rect class="b" x="1125" y="45" width="395" height="52" rx="8"/><text x="1322.5" y="62" text-anchor="middle">fw-ind-01 - FortiGate 100F</text><text class="s" x="1322.5" y="76" text-anchor="middle">spoke SD-WAN, zones IT / IDMZ / OT / MGMT</text><text class="s" x="1322.5" y="89" text-anchor="middle">niveau 3.5 : seul passage entre IT et OT</text></g>
+<g class="nd" id="n-ind-idmz" data-p="10"><rect class="b" x="1125" y="117" width="195" height="52" rx="8"/><text x="1222.5" y="134" text-anchor="middle">IDMZ (niveau 3.5)</text><text class="s" x="1222.5" y="148" text-anchor="middle">serveur de rebond, proxy de patch</text><text class="s" x="1222.5" y="161" text-anchor="middle">réplique de l&#x27;historian</text></g>
+<text class="zs" x="1340" y="135">Gestion des capteurs : zone MGMT</text>
+<text class="zs" x="1340" y="149">du firewall (jamais le réseau OT)</text>
+<g class="nd" id="n-ind-core" data-p="10"><rect class="b" x="1125" y="190" width="195" height="65" rx="8"/><text x="1222.5" y="207" text-anchor="middle">core-ind-01 (niveau 3)</text><text class="s" x="1222.5" y="221" text-anchor="middle">switch L3 industriel</text><text class="s" x="1222.5" y="234" text-anchor="middle">SVI OT, ACL entre cellules</text><text class="s" x="1222.5" y="247" text-anchor="middle">SPAN et RSPAN</text></g>
+<g class="nd ei" id="n-ind-ics" data-p="10"><rect class="b" x="1335" y="190" width="185" height="65" rx="8"/><text x="1427.5" y="207" text-anchor="middle">ics-ind-01 (eyeInspect)</text><text class="s" x="1427.5" y="221" text-anchor="middle">capteur passif</text><text class="s" x="1427.5" y="234" text-anchor="middle">eth0 gestion 10.20.100.20</text><text class="s" x="1427.5" y="247" text-anchor="middle">eth1 monitor, sans IP</text></g>
+<g class="nd" id="n-ind-srv" data-p="10"><rect class="b" x="1125" y="275" width="195" height="65" rx="8"/><text x="1222.5" y="292" text-anchor="middle">Serveurs de site (niveau 3)</text><text class="s" x="1222.5" y="306" text-anchor="middle">historian, MES, serveur SCADA</text><text class="s" x="1222.5" y="319" text-anchor="middle">poste d&#x27;ingénierie</text><text class="s" x="1222.5" y="332" text-anchor="middle">VLAN 120</text></g>
+<g class="nd vm" id="n-ind-fs" data-p="10"><rect class="b" x="1335" y="275" width="185" height="65" rx="8"/><text x="1427.5" y="292" text-anchor="middle">fs-ca-ind-01 (eyeSight)</text><text class="s" x="1427.5" y="306" text-anchor="middle">appliance IT / IoT, VM</text><text class="s" x="1427.5" y="319" text-anchor="middle">eth0 10.20.100.21</text><text class="s" x="1427.5" y="332" text-anchor="middle">SPAN du core : VLAN IoT</text></g>
+<g class="nd" id="n-ind-cell1" data-p="10"><rect class="b" x="1125" y="360" width="195" height="52" rx="8"/><text x="1222.5" y="377" text-anchor="middle">sw-ind-cell-01</text><text class="s" x="1222.5" y="391" text-anchor="middle">IE-3400, anneau de cellule</text><text class="s" x="1222.5" y="404" text-anchor="middle">RSPAN vers le core</text></g>
+<g class="nd" id="n-ind-cell2" data-p="10"><rect class="b" x="1335" y="360" width="185" height="52" rx="8"/><text x="1427.5" y="377" text-anchor="middle">sw-ind-cell-02</text><text class="s" x="1427.5" y="391" text-anchor="middle">IE-3400, anneau de cellule</text><text class="s" x="1427.5" y="404" text-anchor="middle">RSPAN vers le core</text></g>
+<g class="nd" id="n-ind-hmi" data-p="10"><rect class="b" x="1125" y="432" width="195" height="52" rx="8"/><text x="1222.5" y="449" text-anchor="middle">Supervision (niveau 2)</text><text class="s" x="1222.5" y="463" text-anchor="middle">HMI, postes opérateurs</text><text class="s" x="1222.5" y="476" text-anchor="middle">caméras IP, badges (VLAN IoT)</text></g>
+<g class="nd" id="n-ind-plc" data-p="10"><rect class="b" x="1335" y="432" width="185" height="52" rx="8"/><text x="1427.5" y="449" text-anchor="middle">Automates (niveau 1)</text><text class="s" x="1427.5" y="463" text-anchor="middle">Siemens S7-1500, Rockwell</text><text class="s" x="1427.5" y="476" text-anchor="middle">VLAN 110 (cellule)</text></g>
+<g class="nd" id="n-ind-n0" data-p="10"><rect class="b" x="1335" y="504" width="185" height="52" rx="8"/><text x="1427.5" y="521" text-anchor="middle">Capteurs, actionneurs</text><text class="s" x="1427.5" y="535" text-anchor="middle">niveau 0 : E/S, variateurs</text><text class="s" x="1427.5" y="548" text-anchor="middle">bus de terrain</text></g>
+<text class="zs" x="1125" y="524">Règles OT :</text>
+<text class="zs" x="1125" y="538">- capteur passif, aucune émission</text>
+<text class="zs" x="1125" y="552">- pas de scan actif sans accord OT</text>
+<text class="zs" x="1125" y="566">- aucune action automatique niveaux 0 à 2</text>
+<text class="zs" x="1125" y="606">Le trafic de cellule reste local à l&#x27;anneau :</text>
+<text class="zs" x="1125" y="620">d&#x27;où le RSPAN (ou un TAP) jusqu&#x27;au capteur.</text>
+<g class="nd ei" id="n-cc" data-p="10"><rect class="b" x="900" y="395" width="170" height="85" rx="8"/><text x="985" y="420" text-anchor="middle">cc-par-01</text><text class="s" x="985" y="436" text-anchor="middle">eyeInspect Command Center</text><text class="s" x="985" y="452" text-anchor="middle">10.10.100.30 (VM)</text><text class="s" x="985" y="467" text-anchor="middle">reçoit les capteurs OT</text></g>
+<g class="nd ei" id="n-fshw" data-p="2 7 9"><rect class="b" x="700" y="500" width="150" height="85" rx="8"/><text x="775" y="522" text-anchor="middle">fs-pa-par-01</text><text class="s" x="775" y="538" text-anchor="middle">Appliance physique 6140</text><text class="s" x="775" y="554" text-anchor="middle">eth0 10.10.100.25 (mgmt)</text><text class="s" x="775" y="569" text-anchor="middle">SPAN du core, BMC 10.10.101.25</text></g>
+<g class="ed-layer">
+<path id="e-fw-dmz" class="ed" data-p="5" d="M340 140H400"/>
+<path id="e-fw-core" class="ed" data-p="3 5 10 11 12 13" d="M215 170V210"/>
+<path id="e-core-wlc" class="ed" data-p="4 14" d="M340 240H420"/>
+<path id="e-core-svc" class="ed dash" data-p="5 10 11 12 13 14" d="M340 225H380V190H700"/>
+<path id="e-core-d1" class="ed" data-p="3 14" d="M135 270V320"/>
+<path id="e-core-d2" class="ed" data-p="3" d="M295 270V320"/>
+<path id="e-d1-a1" class="ed" data-p="3 14" d="M100 390V440"/>
+<path id="e-d1-a2" class="ed" data-p="3" d="M170 390V415H225V440"/>
+<path id="e-d2-a2" class="ed" data-p="3" d="M265 390V440"/>
+<path id="e-d2-a3" class="ed" data-p="3 4" d="M330 390V440"/>
+<path id="e-a3-ap" class="ed" data-p="4" d="M420 475H445"/>
+<path id="e-wlc-ap" class="ed dash" data-p="4 14" d="M495 270V440"/>
+<path id="e-a1-ep" class="ed" data-p="8 14" d="M115 510V570"/>
+<path id="e-a2-ep" class="ed" data-p="8" d="M240 510V570"/>
+<path id="e-a3-iot" class="ed" data-p="8" d="M365 510V570"/>
+<path id="e-ap-wifi" class="ed dash" data-p="4 8 14" d="M507 510V570"/>
+<path id="e-d1-fs1" class="ed span" data-p="2 8 9" d="M190 320V300H700"/>
+<path id="e-d2-fs2" class="ed span" data-p="2 8 9" d="M360 355H690V430H700"/>
+<path id="e-fs1-em" class="ed" data-p="6 7 9" d="M850 320H900"/>
+<path id="e-fs2-em" class="ed dash" data-p="6 7 9" d="M850 440H880V345H900"/>
+<path id="e-vpn1-inet" class="ed dash" data-p="12" d="M75 -285V-85"/>
+<path id="e-vpn2-inet" class="ed dash" data-p="12" d="M195 -298V-85"/>
+<path id="e-thru-vpn1" class="ed thru" data-p="12" d="M75 -85V-46H115V-40"/>
+<path id="e-thru-vpn2" class="ed thru" data-p="12" d="M195 -85V-46H115V-40"/>
+<path id="e-lyo-ep" class="ed" data-p="11" d="M385 -333V-290"/>
+<path id="e-lyo-ap" class="ed" data-p="11" d="M520 -333V-314H430V-290"/>
+<path id="e-lyo-span" class="ed span" data-p="11" d="M470 -264H490"/>
+<path id="e-lyo-sw-fw" class="ed" data-p="11" d="M385 -238V-218"/>
+<path id="e-lyo-fs-fw" class="ed dash" data-p="11" d="M585 -238V-218"/>
+<path id="e-lyo-wan1" class="ed dash" data-p="11" d="M380 -153V-85"/>
+<path id="e-lyo-wan2" class="ed dash" data-p="11" d="M600 -153V-85"/>
+<path id="e-thru-lyo1" class="ed thru" data-p="11" d="M380 -85V-46H300V-40"/>
+<path id="e-thru-lyo2" class="ed thru" data-p="11" d="M600 -85V-46H300V-40"/>
+<path id="e-az-fw-vm" class="ed dash" data-p="13" d="M860 -235V-315"/>
+<path id="e-az-fw-inet" class="ed dash" data-p="13" d="M860 -170V-85"/>
+<path id="e-az-api-inet" class="ed dash" data-p="13" d="M1265 -170V-85"/>
+<path id="e-thru-az" class="ed thru" data-p="13" d="M860 -85V-46H300V-40"/>
+<path id="e-thru-api" class="ed thru" data-p="13" d="M115 -40V-46H1265V-85"/>
+<path id="e-ind-fw-inet" class="ed dash" data-p="10" d="M1500 45V-40"/>
+<path id="e-ind-fw-idmz" class="ed" data-p="10" d="M1222 97V117"/>
+<path id="e-ind-idmz-core" class="ed" data-p="10" d="M1222 169V190"/>
+<path id="e-ind-core-srv" class="ed" data-p="10" d="M1222 255V275"/>
+<path id="e-ind-core-cell1" class="ed" data-p="10" d="M1125 222H1118V386H1125"/>
+<path id="e-ind-ring" class="ed" data-p="10" d="M1320 386H1335"/>
+<path id="e-ind-span-ics" class="ed span" data-p="10" d="M1320 210H1335"/>
+<path id="e-ind-span-fs" class="ed span" data-p="10" d="M1320 238H1327V307H1335"/>
+<path id="e-ind-ics-mgmt" class="ed dash" data-p="10" d="M1500 190V97"/>
+<path id="e-ind-fs-mgmt" class="ed dash" data-p="10" d="M1520 307H1528V71H1520"/>
+<path id="e-ind-cell1-hmi" class="ed" data-p="10" d="M1222 412V432"/>
+<path id="e-ind-cell2-plc" class="ed" data-p="10" d="M1427 412V432"/>
+<path id="e-ind-plc-n0" class="ed" data-p="10" d="M1427 484V504"/>
+<path id="e-thru-ind" class="ed thru" data-p="10" d="M1500 -40V-46H300V-40"/>
+<path id="e-fw-isp1" class="ed dash" data-p="5 12 13" d="M115 -40V110"/>
+<path id="e-fw-isp2" class="ed dash" data-p="5 10 11 13" d="M300 -40V110"/>
+<path id="e-svc-em" class="ed dash" data-p="10 11 12 13" d="M985 260V285"/>
+<path id="e-svc-fs1" class="ed dash" data-p="10 14" d="M775 260V285"/>
+<path id="e-svc-fshw" class="ed dash" data-p="7" d="M690 260V542H700"/>
+<path id="e-svc-cc" class="ed dash" data-p="10" d="M1070 230H1080V437H1070"/>
+<path id="e-em-cc" class="ed" data-p="10" d="M985 370V395"/>
+</g>
+<circle id="pkt" class="pkt" r="7" cx="-20" cy="-20"/>
+</svg>
+<div class="legend"><span class="lg1">SPAN + Response + gestion vers l'appliance (trunks)</span><span class="lg3">Liens physiques L2 / L3</span><span class="lg4">Logique : routé, CAPWAP, gestion, Internet</span><span class="lg5">Overlay SD-WAN, VPN, API (visible pendant les flux)</span></div>
+</div>
+<style>
+.phase{display:none}.phase.on{display:block}
+.phase>h2{font-size:24px;color:var(--dark);margin:6px 0 4px}
+@media(prefers-color-scheme:dark){.phase>h2{color:#cfe6ff}}
+.lead{color:var(--slate);margin:0 0 18px}
+.step{border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;background:var(--card);padding:14px 16px;margin:0 0 14px}
+.step h3{font-size:15px;margin-bottom:6px}
+.step p{margin:6px 0}
+.step ul{margin:6px 0;padding-left:20px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:#FCE9DD;color:#8a3200;margin-left:6px;vertical-align:middle}
+.ok{background:#e1f3df;color:#1d5a14}
+.code{position:relative;margin:8px 0}
+.code pre{margin:0;background:var(--code);color:#d7e6f8;padding:12px 14px;border-radius:8px;font:12.5px/1.5 Consolas,Menlo,monospace;overflow:auto}
+.code button{position:absolute;top:6px;right:6px;font:600 11px Arial;background:#009DEA;color:#fff;border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0;display:block;overflow-x:auto}
+th{background:#002F70;color:#fff;text-align:left}td,th{padding:6px 9px;border:1px solid var(--line);white-space:nowrap}
+td.w{white-space:normal}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.chk input{margin-top:5px;accent-color:#009DEA}
+.pager{display:flex;justify-content:space-between;margin-top:22px}
+.pager button{font:600 14px "Open Sans",Arial;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;background:var(--gray);color:inherit}
+.pager button.pri{background:#009DEA;color:#fff}
+.note{background:var(--gray);border-radius:8px;padding:10px 14px;font-size:13px;margin:10px 0}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.fl button{font:600 13px "Open Sans",Arial;border:2px solid var(--blue);background:none;color:inherit;border-radius:99px;padding:6px 14px;cursor:pointer}
+.fl button.on{background:#009DEA;color:#fff}
+.fstep{display:flex;gap:12px;align-items:center;margin:8px 0}
+.fstep .tx{flex:1;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card)}
+.fstep button{font:700 16px Arial;width:40px;height:40px;border-radius:50%;border:0;background:#002F70;color:#fff;cursor:pointer}
+.cnt{font-size:12px;color:var(--slate)}
+.topo.sticky{position:sticky;top:8px;z-index:4}.topo.sticky svg{max-height:56vh}.topo.sticky .legend{display:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.ctl button{font:600 13px "Open Sans",Arial;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--gray);color:inherit}
+.ctl button.pri{background:#009DEA;color:#fff}
+.ctl label{font-size:13px;color:var(--slate);margin-left:6px}.ctl select{font:inherit;padding:4px 6px;border-radius:6px}
+.dots{display:flex;gap:8px;margin:6px 0 10px}
+.dots button{width:14px;height:14px;border-radius:50%;border:2px solid var(--blue);background:none;padding:0;cursor:pointer}
+.dots button.past{background:#9bd6f5}.dots button.on{background:#009DEA;transform:scale(1.25)}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fgrid .tx{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);min-height:120px}
+.fgrid table{display:table;margin:4px 0}.fgrid td{border:0;border-bottom:1px solid var(--line);font-size:12.5px;padding:5px 2px}
+@media(max-width:1000px){.fgrid{grid-template-columns:1fr}}
+.hops{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}.hops span{font:700 11px Arial;background:#002F70;color:#fff;border-radius:99px;padding:2px 9px}
+.grp{font:700 11px Arial;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin:16px 10px 4px}
+.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}.pc{border-left:5px solid var(--c);background:#f8fafc;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.pc b{color:var(--c)}.pc span{font-size:13px;color:#334155}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{background:#002F70;color:#fff;border-radius:99px;padding:2px 10px;font:700 12px Arial}
+.pfb{border:1px solid #009DEA;background:#fff;color:#002F70;border-radius:99px;padding:5px 12px;font:600 13px Arial;cursor:pointer;margin:2px}.pfb.on{background:#009DEA;color:#fff}
+.pfa{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}.pfa div{flex:1;min-width:150px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc}.pfa b{display:block;color:#002F70}.pfa span{font-size:13px;color:#475569}.pfa i{align-self:center;font-style:normal;font-size:22px;color:#009DEA}
+.pp{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0}.pcard{border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#fff;opacity:.75}.pcard.act{opacity:1;border-color:#009DEA;box-shadow:0 0 0 2px #009DEA33}.pcard.skip{opacity:.4}.pcard b{color:#002F70}
+.pr{font-size:12.5px;padding:3px 6px;margin:3px 0;border-radius:5px;background:#f1f5f9}.pr.sub{margin-left:8px}.pr.t{background:#d1fae5}.pr.f{background:#fee2e2;color:#7f1d1d}.pr.cur{outline:2px solid #ea580c}
+.pfl{background:#002F70;color:#fff;border-radius:8px;padding:10px 14px;margin:8px 0;font-size:14px;min-height:44px}#pt tr.chg td{background:#fef3c7}#pc{font:600 13px Arial;color:#475569;align-self:center}
+</style>
+<div id="phases"></div>
+</main></div>
+
+<style>
+.topo svg{aspect-ratio:1100/760}
+.topo .zs{font:400 10px Arial,sans-serif;fill:#415464}
+.topo .zlo{display:none;font:700 26px Montserrat,Arial,sans-serif;fill:#415464}
+.topo.ov .zl{display:none}.topo.ov .zlo{display:block}
+.topo .zone.ot{fill:#FFF4EC}.topo .zone.az{fill:#EAF5FD}
+.topo .ei rect.b{fill:#002F70;stroke:#002F70}.topo .ei text{fill:#fff}.topo .ei text.s{fill:#cfe0f5}
+.topo .ed.thru{stroke:transparent;stroke-width:3.5;stroke-dasharray:2 6;stroke-linecap:round}
+.topo .ed.thru.hl{stroke:#D85204}
+.topo .nd.vm.hl rect.b,.topo .nd.ei.hl rect.b{stroke:#D85204}
+.lg5::before{border-color:#D85204!important;border-top-style:dotted!important}
+@media(prefers-color-scheme:dark){.topo .zs{fill:#a9b8c8}.topo .zlo{fill:#9fb2c6}.topo .zone.ot{fill:#241a13}.topo .zone.az{fill:#0d2236}}
+.ctl .cam{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--slate);margin-left:6px}
+</style>
+<script>
+const CFG={
+dhcpsrv:`# dc-par-02 (10.10.30.11) - DHCP Windows, étendues et basculement avec dc-par-01
+Import-Module DhcpServer
+Add-DhcpServerInDC -DnsName dc-par-02.valdorane.local -IPAddress 10.10.30.11
+$scopes = @(
+ @{n='USER-WIRED';s='10.10.10.0';a='10.10.10.20';b='10.10.11.240';m='255.255.254.0';r='10.10.10.1';l='8.00:00:00'},
+ @{n='USER-WIFI'; s='10.10.20.0';a='10.10.20.20';b='10.10.20.240';m='255.255.255.0';r='10.10.20.1';l='1.00:00:00'},
+ @{n='IMPRIMANTES';s='10.10.40.0';a='10.10.40.50';b='10.10.40.240';m='255.255.255.0';r='10.10.40.1';l='8.00:00:00'},
+ @{n='IOT-GTB';   s='10.10.50.0';a='10.10.50.20';b='10.10.50.240';m='255.255.255.0';r='10.10.50.1';l='8.00:00:00'},
+ @{n='BYOD';      s='10.10.60.0';a='10.10.60.20';b='10.10.60.240';m='255.255.255.0';r='10.10.60.1';l='1.00:00:00'},
+ @{n='INVITES';   s='10.10.90.0';a='10.10.90.20';b='10.10.90.240';m='255.255.255.0';r='10.10.90.1';l='0.04:00:00'})
+foreach($c in $scopes){
+  Add-DhcpServerv4Scope -Name $c.n -StartRange $c.a -EndRange $c.b -SubnetMask $c.m -LeaseDuration $c.l -State Active
+  Set-DhcpServerv4OptionValue -ScopeId $c.s -Router $c.r -DnsServer 10.10.30.10,10.10.30.11 -DnsDomain valdorane.local
+}
+# Basculement (hot standby) : dc-par-02 actif, dc-par-01 en réserve
+Add-DhcpServerv4Failover -ComputerName dc-par-02.valdorane.local -PartnerServer dc-par-01.valdorane.local -Name FO-PAR -ScopeId 10.10.10.0,10.10.20.0,10.10.40.0,10.10.50.0,10.10.60.0,10.10.90.0 -ServerRole Active -ReservePercent 10 -SharedSecret '<SECRET_DHCP>'
+# Réservations des imprimantes (adresses stables)
+Add-DhcpServerv4Reservation -ScopeId 10.10.40.0 -IPAddress 10.10.40.14 -ClientId 'AA-BB-CC-11-22-33' -Name imp-hp-etage2
+# Les SVI relaient vers les 2 serveurs ET vers les appliances (voir bloc DHCP des switchs)`,
+adcfg:`# Annuaire valdorane.local - à exécuter sur dc-par-01
+Import-Module ActiveDirectory
+$base = 'DC=valdorane,DC=local'
+New-ADOrganizationalUnit -Name Valdorane -Path $base
+foreach($ou in 'Postes','Serveurs','Utilisateurs','Comptes de service','Groupes'){
+  New-ADOrganizationalUnit -Name $ou -Path "OU=Valdorane,$base" }
+# Groupes
+foreach($g in 'GRP-FS-ADMIN','GRP-FS-LECTURE','GRP-FS-HELPDESK','GRP-COMPTA','GRP-PROD','GRP-RD'){
+  New-ADGroup -Name $g -GroupScope Global -GroupCategory Security -Path "OU=Groupes,OU=Valdorane,$base" }
+# Comptes de service Forescout (mot de passe saisi à l'exécution, jamais dans un script)
+New-ADUser -Name svc-fs-ldap   -SamAccountName svc-fs-ldap   -Path "OU=Comptes de service,OU=Valdorane,$base" -AccountPassword (Read-Host -AsSecureString 'Mot de passe svc-fs-ldap') -PasswordNeverExpires $true -CannotChangePassword $true -Enabled $true
+New-ADUser -Name svc-fs-remote -SamAccountName svc-fs-remote -Path "OU=Comptes de service,OU=Valdorane,$base" -AccountPassword (Read-Host -AsSecureString 'Mot de passe svc-fs-remote') -PasswordNeverExpires $true -CannotChangePassword $true -Enabled $true
+# svc-fs-ldap : lecture seule de l'annuaire (droit par défaut). Interdire l'ouverture de session interactive par GPO.
+# svc-fs-remote : ajouté par GPO "FS-Inspection-Distante" au groupe Administrateurs locaux des postes
+#   et règles pare-feu Windows : WMI, RPC, partage de fichiers - à valider selon la version.
+# DNS : enregistrements directs et inverses des équipements Forescout
+$z = 'valdorane.local'
+Add-DnsServerResourceRecordA -ZoneName $z -Name fs-ca-par-01 -IPv4Address 10.10.100.21 -CreatePtr
+Add-DnsServerResourceRecordA -ZoneName $z -Name fs-ca-par-02 -IPv4Address 10.10.100.22 -CreatePtr
+Add-DnsServerResourceRecordA -ZoneName $z -Name fs-pa-par-01 -IPv4Address 10.10.100.25 -CreatePtr
+Add-DnsServerResourceRecordA -ZoneName $z -Name fs-em-par-01 -IPv4Address 10.10.100.10 -CreatePtr
+Add-DnsServerResourceRecordA -ZoneName $z -Name adm-par-01   -IPv4Address 10.10.99.50  -CreatePtr
+# LDAPS : le contrôleur de domaine doit présenter un certificat serveur de l'AC (ca-par-01), SAN dc-par-01.valdorane.local`,
+hwsw:`! core-par-01 : ports de l'appliance physique fs-pa-par-01
+interface TenGigabitEthernet1/1/1
+ description FS-PA-PAR-01 eth0 GESTION
+ switchport mode access
+ switchport access vlan 100
+ spanning-tree portfast
+!
+interface TenGigabitEthernet1/1/2
+ description FS-PA-PAR-01 eth1 MONITOR (destination SPAN)
+ switchport mode trunk
+ switchport nonegotiate
+ spanning-tree portfast trunk
+!
+monitor session 2 source vlan 30,99 both
+monitor session 2 destination interface Te1/1/2 encapsulation dot1q
+!
+interface TenGigabitEthernet1/1/3
+ description FS-PA-PAR-01 eth2 RESPONSE
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,90
+ spanning-tree portfast trunk
+!
+! Switch hors bande : le BMC va sur un VLAN dédié
+interface GigabitEthernet0/0/1
+ description FS-PA-PAR-01 BMC
+ switchport mode access
+ switchport access vlan 101`,
+hwsheet:`Feuille de paramètres - fs-pa-par-01 (assistant initial)
+Nom d'hôte ............ fs-pa-par-01
+Domaine ............... valdorane.local
+IP de gestion ......... 10.10.100.25 / 255.255.255.0
+Passerelle ............ 10.10.100.1
+DNS ................... 10.10.30.10, 10.10.30.11
+NTP ................... 10.10.30.12
+Mot de passe admin .... <dans le coffre, 20 caractères>
+Rôle .................. appliance enregistrée à l'Enterprise Manager 10.10.100.10
+BMC ................... 10.10.101.25, mot de passe distinct`,
+fsacl:`! core-par-01 : filtrage du VLAN FS-MGMT (modèle à adapter)
+ip access-list extended FS-MGMT-OUT
+ remark trafic vers les appliances
+ permit tcp host 10.10.99.50 10.10.100.0 0.0.0.255 eq 443
+ permit tcp host 10.10.99.50 10.10.100.0 0.0.0.255 eq 22
+ permit tcp 10.20.100.0 0.0.0.255 10.10.100.0 0.0.0.255 eq 2200
+ permit tcp 10.20.1.0 0.0.0.255 10.10.100.0 0.0.0.255 eq 2200
+ permit udp any eq 67 10.10.100.0 0.0.0.255 eq 67
+ permit udp 10.10.30.0 0.0.0.255 eq 53 10.10.100.0 0.0.0.255
+ permit udp host 10.10.30.12 eq 123 10.10.100.0 0.0.0.255
+ permit udp 10.10.0.0 0.0.255.255 eq 161 10.10.100.0 0.0.0.255
+ permit udp 10.10.0.0 0.0.255.255 10.10.100.0 0.0.0.255 eq 162
+ permit tcp 10.10.30.0 0.0.0.255 eq 636 10.10.100.0 0.0.0.255 established
+ deny ip any any log
+!
+interface Vlan100
+ ip access-group FS-MGMT-OUT out
+! L'accès SSH est aussi limité côté appliance et les journaux partent en TLS vers siem-par-01 10.10.30.40`,
+consolesheet:`Feuille des paramètres de la Console (Options) - site Valdorane
+Général > Messagerie ........ SMTP smtp-par-01 10.10.30.25, expéditeur forescout@valdorane.local
+Général > DNS / NTP ......... 10.10.30.10, 10.10.30.11 / 10.10.30.12
+Général > Syslog ............ siem-par-01 10.10.30.40, TLS, journaux d'audit inclus
+Annuaire (LDAPS) ............ dc-par-01 10.10.30.10:636 puis dc-par-02 .11, compte svc-fs-ldap, base DC=valdorane,DC=local
+Authentification Console .... annuaire, groupes GRP-FS-ADMIN / LECTURE / HELPDESK
+Plugin Switch ............... SNMP v3 utilisateur fs-snmp, authPriv SHA / AES, VLAN de gestion 100
+Plugin Wireless ............. wlc-par-01 / 02, SNMP v3, CoA 3799
+Plugin RADIUS ............... clients : switchs d'accès, WLC ; secret <RADIUS_SECRET>
+Inspection distante ......... compte svc-fs-remote, domaine valdorane.local
+Plugin Azure ................ application (rôle Reader), abonnement <SUBSCRIPTION_ID>
+VPN ......................... FortiGate fw-par-01, utilisateur d'API <API_USER>
+Segments .................... Siège 10.10.0.0/16, Usine 10.20.100.0/24 + cellules, Agence 10.20.1.0/24, VPN 10.10.200.0/24, Azure 10.51.0.0/22`,
+span:`! dist-par-01 - copie du trafic vers l'interface Monitor de fs-ca-par-01
+! (idem sur dist-par-02 vers fs-ca-par-02, avec l'autre port)
+monitor session 1 source vlan 10,20,30,40,50,60 both
+monitor session 1 destination interface Te1/0/24 encapsulation dot1q
+!
+interface Te1/0/24
+ description FS-MONITOR vmnic4 esx-par-fs-01
+ switchport mode trunk
+ switchport nonegotiate
+ spanning-tree portfast trunk
+ no cdp enable
+! Les VLAN source suivent les VLAN réellement présents sur cette distribution`,
+mgmt:`! Ports de l'hôte ESXi (gestion) : un port sur chaque distribution
+interface Te1/0/22
+ description ESX-FS vmnic0 (mgmt)
+ switchport mode trunk
+ switchport trunk allowed vlan 99,100
+ spanning-tree portfast trunk
+! Response : VLAN à protéger / rediriger
+interface Te1/0/23
+ description FS-RESPONSE vmnic5
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60
+ spanning-tree portfast trunk`,
+dhcp:`! SVI sur la distribution ou le core : le relais DHCP vise les serveurs ET l'appliance
+interface Vlan10
+ description USER-WIRED
+ ip address 10.10.10.2 255.255.254.0
+ ip helper-address 10.10.30.10
+ ip helper-address 10.10.30.11
+ ip helper-address 10.10.100.21
+ ip helper-address 10.10.100.22
+! à répéter sur les SVI 20, 40, 50, 60`,
+snmp:`! Sur TOUS les switchs (core, distribution, accès) : SNMP v3 + notifications
+snmp-server view FS-VIEW iso included
+snmp-server group FS-GRP v3 priv read FS-VIEW write FS-VIEW
+snmp-server user fs-snmp FS-GRP v3 auth sha <AUTH_PASSPHRASE> priv aes 128 <PRIV_PASSPHRASE>
+snmp-server host 10.10.100.21 version 3 priv fs-snmp
+snmp-server host 10.10.100.22 version 3 priv fs-snmp
+snmp-server enable traps snmp linkdown linkup
+snmp-server enable traps mac-notification change move threshold
+mac address-table notification change
+mac address-table notification mac-move
+lldp run`,
+ospf:`! core-par-01 - routage interne vers les firewalls et les distributions
+router ospf 1
+ router-id 10.10.99.1
+ passive-interface default
+ no passive-interface Port-channel1   ! vers fw-par-01/02
+ no passive-interface Port-channel11  ! vers dist-par-01
+ no passive-interface Port-channel12  ! vers dist-par-02
+ network 10.10.0.0 0.0.255.255 area 0
+ default-information originate
+! Le réseau FS-MGMT (10.10.100.0/24) doit être annoncé et joignable depuis les switchs`,
+wlc:`! wlc-par-01 (Catalyst 9800) - SNMP v3 pour l'inventaire des clients Wi-Fi
+snmp-server view FS-VIEW iso included
+snmp-server group FS-GRP v3 priv read FS-VIEW
+snmp-server user fs-snmp FS-GRP v3 auth sha <AUTH_PASSPHRASE> priv aes 128 <PRIV_PASSPHRASE>
+!
+! CoA : l'appliance peut déconnecter ou re-authentifier un client
+aaa new-model
+aaa server radius dynamic-author
+ client 10.10.100.21 server-key <RADIUS_SECRET>
+ client 10.10.100.22 server-key <RADIUS_SECRET>
+ auth-type any
+! À valider : plugin Wireless et mode de commutation (centrale ou locale) dans le guide`,
+fw:`# FortiGate - objets et règle pour les flux de gestion de Forescout (à adapter)
+config firewall address
+ edit "FS-APPLIANCES"
+  set subnet 10.10.100.0 255.255.255.0
+ next
+ edit "DC-SERVICES"
+  set subnet 10.10.30.0 255.255.255.0
+ next
+end
+config firewall policy
+ edit 0
+  set name "FS-to-DC-SERVICES"
+  set srcintf "mgmt"
+  set dstintf "servers"
+  set srcaddr "FS-APPLIANCES"
+  set dstaddr "DC-SERVICES"
+  set action accept
+  set schedule "always"
+  set service "DNS" "NTP" "LDAPS" "SMTP"
+  set logtraffic all
+ next
+end`,
+ntp:`! Hôtes ESXi : synchronisation de l'heure avec l'infrastructure (pas avec la VM)
+esxcli system ntp set -s 10.10.30.12 -e true
+! Les appliances Forescout se synchronisent sur NTP 10.10.30.12 (assistant initial)`,
+coa:`! Réservé au scénario 802.1X : RADIUS inclus dans l'appliance + CoA sur les switchs d'accès
+aaa new-model
+aaa server radius dynamic-author
+ client 10.10.100.21 server-key <RADIUS_SECRET>
+ client 10.10.100.22 server-key <RADIUS_SECRET>
+ auth-type any
+radius server FS-RADIUS-1
+ address ipv4 10.10.100.21 auth-port 1812 acct-port 1813
+ key <RADIUS_SECRET>
+! À valider avec le guide du module Authentication`,
+otspan:`! sw-ind-cell-01 (idem sw-ind-cell-02) : copie du trafic de cellule vers le core, par RSPAN
+vlan 900
+ name RSPAN-OT
+ remote-span
+!
+monitor session 1 source vlan 110 both
+monitor session 1 destination remote vlan 900
+! Le VLAN 900 doit être autorisé sur les trunks de l'anneau : switchport trunk allowed vlan add 900
+!
+! core-ind-01 : réception du RSPAN et sortie vers le capteur eyeInspect (interface monitor)
+monitor session 2 source remote vlan 900
+monitor session 2 destination interface Gi1/0/47
+!
+! Le port du capteur est en lecture seule : le capteur n'émet rien vers le réseau OT.
+! Selon le modèle de switch industriel, RSPAN peut manquer : prévoir un TAP réseau (à valider)`,
+lyospan:`! sw-lyo-01 : copie des VLAN 10 et 50 vers l'interface Monitor de fs-ca-lyo-01
+monitor session 1 source vlan 10,50 both
+monitor session 1 destination interface Gi1/0/24 encapsulation dot1q
+! Vérifiez que votre modèle accepte encapsulation dot1q sur la destination (à valider)
+!
+! SNMP v3 : même configuration que sur les autres switchs, avec les deux adresses de gestion
+! de fs-ca-lyo-01 (voir le bloc SNMP de la phase Core, distribution, accès)`,
+sdwan:`# fw-lyo-01 (FortiGate) - SD-WAN : deux liens vers le siège, avec bascule
+# Les tunnels IPsec "to-par-fibre" et "to-par-4g" existent déjà (phase 1 / phase 2, BGP ou ADVPN : non montrés)
+config system sdwan
+ set status enable
+ config zone
+  edit "OVERLAY"
+  next
+ end
+ config members
+  edit 1
+   set interface "to-par-fibre"
+   set zone "OVERLAY"
+  next
+  edit 2
+   set interface "to-par-4g"
+   set zone "OVERLAY"
+  next
+ end
+ config health-check
+  edit "HC-PAR"
+   set server "10.10.99.1"
+   set members 1 2
+   config sla
+    edit 1
+     set latency-threshold 100
+     set jitter-threshold 30
+     set packetloss-threshold 2
+    next
+   end
+  next
+ end
+ config service
+  edit 1
+   set name "FS-MGMT"
+   set mode sla
+   set dst "FS-EM-PAR"
+   config sla
+    edit "HC-PAR"
+     set id 1
+    next
+   end
+   set priority-members 1 2
+  next
+ end
+end`,
+fwbranch:`# fw-lyo-01 - autoriser l'appliance de l'agence vers l'Enterprise Manager du siège (à adapter)
+config firewall service custom
+ edit "FS-EM-CHANNEL"
+  set tcp-portrange 2200
+ next
+end
+# Port 2200 : canal appliance / Enterprise Manager, à valider avec le guide de votre version
+config firewall address
+ edit "FS-CA-LYO-01"
+  set subnet 10.20.1.21 255.255.255.255
+ next
+ edit "FS-EM-PAR"
+  set subnet 10.10.100.10 255.255.255.255
+ next
+end
+config firewall policy
+ edit 0
+  set name "FS-LYO-to-PAR"
+  set srcintf "lan"
+  set dstintf "OVERLAY"
+  set srcaddr "FS-CA-LYO-01"
+  set dstaddr "FS-EM-PAR"
+  set action accept
+  set schedule "always"
+  set service "FS-EM-CHANNEL"
+  set logtraffic all
+ next
+end
+# Ajoutez de la même façon : LDAPS 636, DNS 53 vers dc-par-01 / 02, NTP 123 vers ntp-par-01`,
+vpn:`# fw-par-01 - accès nomades : objets et règles de base (à adapter à votre méthode de VPN)
+config firewall address
+ edit "VPN-POOL"
+  set subnet 10.10.200.0 255.255.255.0
+ next
+end
+config firewall policy
+ edit 0
+  set name "VPN-to-SERVICES"
+  set srcintf "VPN-NOMADES"
+  set dstintf "servers"
+  set srcaddr "VPN-POOL"
+  set dstaddr "DC-SERVICES"
+  set action accept
+  set schedule "always"
+  set service "HTTPS" "DNS"
+  set logtraffic all
+ next
+ edit 0
+  set name "VPN-deny-FS-MGMT"
+  set srcintf "VPN-NOMADES"
+  set dstintf "mgmt"
+  set srcaddr "VPN-POOL"
+  set dstaddr "FS-APPLIANCES"
+  set action deny
+  set schedule "always"
+  set service "ALL"
+  set logtraffic all
+ next
+end
+# Compte d'API pour l'application Forescout (lecture des sessions VPN, déconnexion si vous l'autorisez)
+config system api-user
+ edit "forescout-vpn"
+  set accprofile "fs-vpn"
+  set trusthost1 10.10.100.10 255.255.255.255
+  set trusthost2 10.10.100.21 255.255.255.255
+  set trusthost3 10.10.100.22 255.255.255.255
+ next
+end
+# Le profil "fs-vpn" et la clé d'API (execute api-user generate-key forescout-vpn) se créent ensuite.
+# Droits exacts du profil : voir le guide de l'application (à valider). La clé n'est affichée qu'une fois.`,
+az:`# Azure CLI - principal de service en lecture seule pour l'intégration Forescout
+az login
+az account show --query "{abonnement:id, locataire:tenantId}"
+az ad sp create-for-rbac --name sp-forescout-reader --role Reader --scopes /subscriptions/<SUBSCRIPTION_ID>
+# Notez appId, password et tenant : le secret n'est affiché qu'une fois.
+# Ne le collez dans aucun document partagé ; il se saisit dans l'intégration Forescout.
+#
+# Exemple de tags utiles pour les politiques Forescout :
+az tag update --resource-id <ID_RESSOURCE> --operation Merge --tags env=prod owner=it-infra`,
+dot1x:`! Switch d'accès (sw-par-acc-01) : 802.1X + MAB avec RADIUS Forescout
+aaa new-model
+radius server FS-RADIUS-1
+ address ipv4 10.10.100.21 auth-port 1812 acct-port 1813
+ key <RADIUS_SECRET>
+radius server FS-RADIUS-2
+ address ipv4 10.10.100.22 auth-port 1812 acct-port 1813
+ key <RADIUS_SECRET>
+aaa group server radius FS-RADIUS
+ server name FS-RADIUS-1
+ server name FS-RADIUS-2
+aaa authentication dot1x default group FS-RADIUS
+aaa authorization network default group FS-RADIUS
+aaa accounting dot1x default start-stop group FS-RADIUS
+radius-server dead-criteria time 5 tries 3
+radius-server deadtime 15
+! CoA : voir le bloc RADIUS / CoA (aaa server radius dynamic-author)
+dot1x system-auth-control
+!
+interface range Gi1/0/1-40
+ switchport mode access
+ switchport access vlan 10
+ authentication host-mode multi-auth
+ authentication open
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ authentication periodic
+ authentication timer reauthenticate server
+ mab
+ dot1x pae authenticator
+ spanning-tree portfast
+! "authentication open" = phase d'observation : le port reste ouvert, on mesure sans bloquer.
+! Retirez cette ligne pour passer en mode fermé, une fois les résultats validés.
+! Ne l'appliquez jamais sur les ports vers les autres switchs, les APs et les serveurs.`,
+wlan:`! wlc-par-01 (Catalyst 9800) - SSID CORP en WPA2 / WPA3 Enterprise avec RADIUS Forescout
+radius server FS-RADIUS-1
+ address ipv4 10.10.100.21 auth-port 1812 acct-port 1813
+ key <RADIUS_SECRET>
+aaa group server radius FS-RADIUS
+ server name FS-RADIUS-1
+aaa authentication dot1x FS-DOT1X group FS-RADIUS
+!
+wlan CORP 1 CORP
+ no security wpa psk
+ security wpa akm dot1x
+ security dot1x authentication-list FS-DOT1X
+ aaa-override
+ no shutdown
+! aaa-override : le VLAN renvoyé par RADIUS est appliqué au client
+! Syntaxe exacte selon la version IOS-XE : à valider`
+};
+const FLOWS=[
+{n:"1. Poste filaire qui démarre",steps:[
+{t:"Un ordinateur se branche sur le port Gi1/0/12 de sw-par-acc-01 et demande une adresse IP en DHCP (VLAN 10).",n:["n-epA","n-a1"],e:["e-a1-ep"],
+ pk:[["Ethernet","3c:52:82:aa:10:21 vers ff:ff:ff:ff:ff:ff (diffusion), sans balise 802.1Q (port d'accès)"],["IP","0.0.0.0 vers 255.255.255.255"],["UDP","port 68 vers port 67"],["DHCP","DISCOVER - option 12 : nom d'hôte PC-COMPTA-07 - option 60 : MSFT 5.0"]],
+ tb:[["sw-par-acc-01","Table MAC : 3c52.82aa.1021 sur Gi1/0/12, VLAN 10"]]},
+{t:"Le switch d'étage envoie la trame en trunk vers la distribution. La SVI Vlan10 de dist-par-01 la reçoit et relaie le DHCP vers les serveurs ET vers les deux appliances.",n:["n-a1","n-d1"],e:["e-d1-a1"],
+ pk:[["Ethernet","trame balisée 802.1Q, VLAN 10, sur le trunk acc-01 vers dist-01"],["IP (après relais)","10.10.10.2 (SVI) vers 10.10.30.10, 10.10.30.11, 10.10.100.21 et 10.10.100.22"],["UDP","port 67 vers port 67 (unicast)"],["DHCP","giaddr = 10.10.10.2 : le serveur sait choisir le bon pool"]],
+ tb:[["dist-par-01","Table MAC : 3c52.82aa.1021 appris sur le trunk vers acc-01, VLAN 10"]]},
+{t:"La session SPAN de la distribution copie les trames du VLAN 10 vers le port Te1/0/24. La copie arrive sur eth1 de fs-ca-par-01. Le poste n'est pas ralenti.",n:["n-d1","n-fs1"],e:["e-d1-fs1"],
+ pk:[["Ethernet","copie exacte de la trame, balisée 802.1Q VLAN 10 (encapsulation dot1q)"],["Sur eth1","l'appliance reçoit la copie en mode promiscuous, sans jamais répondre sur ce port"],["Autre chemin","le relais DHCP unicast arrive aussi par eth0 (10.10.100.21)"]],
+ tb:[["dist-par-01","monitor session 1 : source VLAN 10-60, destination Te1/0/24"],["dvPG-FS-MON","promiscuous = Accept : sinon la VM ne voit pas la copie"]]},
+{t:"L'appliance crée l'hôte : MAC, nom, fabricant. Elle interroge ensuite le switch d'accès en SNMP v3 pour trouver le port physique du poste.",n:["n-fs1","n-d1","n-a1"],e:["e-d1-fs1","e-d1-a1"],
+ pk:[["IP","10.10.100.21 vers 10.10.99.21 (sw-par-acc-01)"],["UDP","port source aléatoire vers 161 (SNMP v3, authentification SHA + chiffrement AES)"],["Requête","table de forwarding : quel port porte 3c52.82aa.1021 ?"],["Réponse","Gi1/0/12, VLAN 10"]],
+ tb:[["fs-ca-par-01","Hôte 10.10.10.57 - PC-COMPTA-07 - sw-par-acc-01 Gi1/0/12 - VLAN 10"]]},
+{t:"L'information remonte à l'Enterprise Manager : l'hôte est visible dans la Console, avec sa localisation (switch, port, VLAN).",n:["n-fs1","n-em"],e:["e-fs1-em"],
+ pk:[["IP","10.10.100.21 vers 10.10.100.10 (même VLAN de gestion)"],["TCP","vers le port 2200 (canal appliance / EM, à valider)"],["Contenu","enregistrement de l'hôte et propriétés collectées"]],
+ tb:[["fs-em-par-01","Inventaire global mis à jour : 1 hôte de plus"]]}]},
+{n:"2. Client Wi-Fi",steps:[
+{t:"Un téléphone s'associe au SSID CORP. Le point d'accès encapsule le trafic du client dans un tunnel CAPWAP vers le contrôleur.",n:["n-epC","n-ap"],e:["e-ap-wifi"],
+ pk:[["802.11","association au SSID CORP, adresse MAC aléatoire 8a:11:5c:2e:90:04"],["Tunnel","CAPWAP : UDP 5246 (contrôle) et 5247 (données) entre l'AP et le WLC"],["Contenu","trame du client avec sa balise VLAN d'origine ou non, selon le mode"]],
+ tb:[["Point d'accès","Client 8a11.5c2e.9004 associé, SSID CORP, canal 36"]]},
+{t:"Le contrôleur (commutation centrale) retire l'encapsulation et place le client dans le VLAN 20 du SSID, côté core.",n:["n-ap","n-wlc","n-core"],e:["e-wlc-ap","e-core-wlc"],
+ pk:[["Ethernet","8a:11:5c:2e:90:04 vers passerelle du VLAN 20 - balise 802.1Q VLAN 20 sur le trunk du WLC"],["Profil","SSID CORP associé au VLAN 20 dans le WLC"]],
+ tb:[["wlc-par-01","Client 8a11.5c2e.9004 - VLAN 20 - AP ap-etage2-04"]]},
+{t:"Le trafic passe par la distribution dist-par-02, dont la session SPAN en envoie une copie à fs-ca-par-02.",n:["n-core","n-d2","n-fs2"],e:["e-core-d2","e-d2-fs2"],
+ pk:[["Ethernet","copie SPAN balisée 802.1Q VLAN 20 vers eth1 de fs-ca-par-02"],["DHCP","le relais de la SVI Vlan20 prévient aussi 10.10.100.22"]],
+ tb:[["dist-par-02","monitor session 1 : source VLAN 10-60, destination Te1/0/24"]]},
+{t:"L'appliance interroge le contrôleur en SNMP v3 pour connaître le SSID, l'AP et l'identité du client. Elle peut agir ensuite par CoA.",n:["n-fs2","n-wlc"],e:["e-d2-fs2","e-core-wlc"],
+ pk:[["IP","10.10.100.22 vers l'adresse de gestion du WLC"],["UDP","vers le port 161 (SNMP v3)"],["Plus tard","CoA RADIUS : UDP 3799 de l'appliance vers le WLC pour déconnecter ou ré-authentifier"]],
+ tb:[["fs-ca-par-02","Hôte Wi-Fi : SSID CORP - AP ap-etage2-04 - VLAN 20"]]}]},
+{n:"3. Classification et politique",steps:[
+{t:"L'appliance rassemble des propriétés : trafic observé (DHCP, user-agent HTTP), SNMP des switchs, et l'annuaire pour trouver l'utilisateur connecté.",n:["n-fs1","n-svc"],e:["e-core-svc"],
+ pk:[["IP","10.10.100.21 vers dc-par-01 (10.10.30.10)"],["TCP","vers le port 636 (LDAPS)"],["Requête","qui est connecté sur PC-COMPTA-07 ? groupe AD ?"],["Réponse","utilisateur c.dubois, groupe GRP-COMPTA"]],
+ tb:[["fs-ca-par-01","Propriétés : OS Windows 11, utilisateur c.dubois, groupe GRP-COMPTA"]]},
+{t:"Le moteur de classification rapproche ces propriétés des profils : type d'équipement, système, fonction.",n:["n-fs1"],e:[],
+ pk:[["Règle","DHCP option 60 MSFT 5.0 + user-agent Windows : poste Windows"],["Règle","MAC de fabricant Dell + port d'accès étage 1 : poste de travail"]],
+ tb:[["fs-ca-par-01","Classification : Windows / poste de travail, confiance élevée"]]},
+{t:"Une politique range l'hôte dans le groupe « Postes Windows corporate ». Le résultat remonte à l'Enterprise Manager.",n:["n-fs1","n-em"],e:["e-fs1-em"],
+ pk:[["Action","ajout au groupe, étiquette « Corporate »"],["Aucun blocage","politique en mode observation"]],
+ tb:[["fs-em-par-01","Groupe « Postes Windows corporate » : 1 hôte de plus"]]},
+{t:"Vous voyez l'hôte dans la Console avec toutes ses propriétés. Rien n'est bloqué.",n:["n-em"],e:[],
+ pk:[["Console","Assets : IP, MAC, nom, utilisateur, switch, port, VLAN, groupe"]],tb:[]}]},
+{n:"4. Mise en quarantaine",steps:[
+{t:"Une politique de conformité détecte qu'un équipement non géré (imprimante inconnue) est dans le VLAN utilisateurs 10.",n:["n-fs1"],e:[],
+ pk:[["Règle","hôte non classé + absent de l'inventaire + VLAN 10"],["Décision","action : déplacer le port vers le VLAN de quarantaine 999"]],
+ tb:[["fs-ca-par-01","Hôte 10.10.10.88 - non conforme - action programmée"]]},
+{t:"L'appliance envoie un ordre SNMP v3 au switch d'accès, par l'interface de gestion et via la distribution.",n:["n-fs1","n-d1","n-a1"],e:["e-d1-fs1","e-d1-a1"],
+ pk:[["IP","10.10.100.21 vers 10.10.99.21"],["UDP","vers le port 161, SNMP v3 SET"],["Ordre","affecter Gi1/0/12 au VLAN 999 (quarantaine)"]],
+ tb:[["sw-par-acc-01","Gi1/0/12 : VLAN 10 puis VLAN 999"]]},
+{t:"Pour rediriger le navigateur, l'appliance répond au poste par l'interface Response, en 802.1Q sur le bon VLAN.",n:["n-fs1","n-d1","n-a1","n-epA"],e:["e-d1-fs1","e-d1-a1","e-a1-ep"],
+ pk:[["Ethernet","trame balisée 802.1Q VLAN 10, sortie par eth2 (dvPG-FS-RESP)"],["TCP / HTTP","réponse 302 imitant le site demandé, vers la page d'information"],["Condition","la Response doit voir ce VLAN : trunk 10-60 sur vmnic5"]],
+ tb:[["dvPG-FS-RESP","trunk VLAN 10-60, promiscuous = Accept"]]},
+{t:"Le poste est isolé. L'événement est journalisé, la politique le réévalue à chaque cycle.",n:["n-epA"],e:["e-a1-ep"],
+ pk:[["Journal","événement de quarantaine horodaté dans la Console"],["Réévaluation","si l'équipement devient conforme, retour au VLAN 10"]],
+ tb:[["fs-em-par-01","Hôte 10.10.10.88 : état Quarantaine"]]}]}
+,
+{n:"5. Usine : un automate apparaît",steps:[
+{t:"Dans l'usine, un automate Siemens S7-1500 (niveau 1) échange avec un poste HMI (niveau 2) sur l'anneau de switchs industriels. Ce trafic reste local à la cellule : rien n'est envoyé vers le siège.",n:["n-ind-plc","n-ind-cell2","n-ind-cell1","n-ind-hmi"],e:["~e-ind-cell2-plc","~e-ind-ring","e-ind-cell1-hmi"],
+ pk:[["Ethernet","00:0e:8c:3a:51:07 (automate) vers f8:b4:6a:11:90:2c (poste HMI), VLAN OT 110"],["IP","10.20.110.15 vers 10.20.110.31"],["TCP","port 102 (ISO-on-TCP, utilisé par le protocole S7)"],["Autres protocoles OT","Modbus TCP 502, EtherNet/IP 44818 : la fiche produit annonce plus de 300 protocoles IT et OT"]],
+ tb:[["sw-ind-cell-02","Table MAC : 000e.8c3a.5107 sur Gi1/0/5, VLAN 110"]]},
+{t:"Les switchs de l'anneau copient ce trafic en RSPAN vers le core industriel, qui le sort sur le port relié au capteur. Le capteur est passif : il écoute et n'émet rien.",n:["n-ind-cell1","n-ind-core","n-ind-ics"],e:["~e-ind-core-cell1","e-ind-span-ics"],
+ pk:[["Ethernet","copie des trames, transportées dans le VLAN RSPAN 900 sur l'anneau"],["Sur le capteur","interface monitor en écoute seule, sans adresse IP"],["Variante","un TAP réseau remplace le SPAN si le switch industriel n'a pas assez de sessions"]],
+ tb:[["core-ind-01","monitor session 2 : source remote vlan 900, destination Gi1/0/47"]]},
+{t:"Le capteur analyse les protocoles en profondeur et construit l'inventaire : constructeur, modèle, rôle (automate), et qui parle à qui. Aucun scan actif : sans risque pour le process.",n:["n-ind-ics"],e:[],
+ pk:[["Identification","Siemens S7-1500, rôle automate (PLC), d'après les échanges observés"],["Communications","10.20.110.15 vers 10.20.110.31 : TCP 102, relation automate / HMI"],["Mode actif","désactivé par défaut ; l'interrogation sélective se planifie avec l'équipe OT"]],
+ tb:[["ics-ind-01","Asset 10.20.110.15 - Siemens S7-1500 - PLC - vu à l'instant"]]},
+{t:"Le capteur envoie événements et inventaire au Command Center du siège. Sa gestion sort par le firewall de l'usine, traverse l'overlay SD-WAN, puis le firewall et le core du siège.",n:["n-ind-ics","n-ind-fw","n-inet","n-fw","n-core","n-svc","n-cc"],e:["e-ind-ics-mgmt","e-ind-fw-inet","e-thru-ind","e-fw-isp2","e-fw-core","e-core-svc","e-svc-cc"],
+ pk:[["IP externe","ESP (IPsec) entre fw-ind-01 et fw-par-01"],["IP interne","10.20.100.20 (capteur) vers 10.10.100.30 (cc-par-01)"],["Ports du canal capteur / Command Center","voir le tableau des ports du guide d'installation eyeInspect (à valider)"],["Sens inverse","le Command Center administre le capteur en SSH (TCP 22)"]],
+ tb:[["cc-par-01","Capteur ics-ind-01 : connecté, 1 asset reçu"]]},
+{t:"Le plugin Operational Technology d'eyeSight échange avec le Command Center : l'automate apparaît dans l'Enterprise Manager avec ses propriétés OT.",n:["n-cc","n-em"],e:["~e-em-cc"],
+ pk:[["Échange","bidirectionnel entre eyeInspect et eyeSight (Operational Technology Plugin et Passive Sensor Plugin)"],["Propriétés","Command Center d'origine, date de dernière communication vue par un capteur, rôle OT"],["Versions","à associer selon la matrice de compatibilité de votre version (à valider)"]],
+ tb:[["fs-em-par-01","Hôte 10.20.110.15 : groupe « Équipements OT », source eyeInspect"]]}]}
+,
+{n:"6. Agence SD-WAN : un poste se connecte",steps:[
+{t:"Un poste se branche à l'agence de Lyon. Le DHCP est servi localement par le FortiGate : l'agence reste autonome si le WAN tombe.",n:["n-lyo-ep","n-lyo-sw","n-lyo-fw"],e:["e-lyo-ep","e-lyo-sw-fw"],
+ pk:[["Ethernet","3c:52:82:bb:20:11 vers ff:ff:ff:ff:ff:ff (diffusion), port d'accès VLAN 10"],["IP","0.0.0.0 vers 255.255.255.255"],["UDP","port 68 vers port 67"],["DHCP","DISCOVER, puis OFFER du FortiGate : 10.20.10.57"]],
+ tb:[["sw-lyo-01","Table MAC : 3c52.82bb.2011 sur Gi1/0/8, VLAN 10"]]},
+{t:"Le switch d'agence copie le trafic du VLAN 10 vers l'interface Monitor de l'appliance locale fs-ca-lyo-01.",n:["n-lyo-sw","n-lyo-fs"],e:["e-lyo-span"],
+ pk:[["Ethernet","copie exacte de la trame, balisée 802.1Q VLAN 10"],["Sur eth1","réception en mode promiscuous, sans réponse"],["Pourquoi local","la copie ne traverse jamais le WAN : elle est analysée sur place"]],
+ tb:[["sw-lyo-01","monitor session 1 : source VLAN 10,50, destination Gi1/0/24"]]},
+{t:"L'appliance locale interroge le switch en SNMP v3 pour trouver le port du poste. Cet échange reste dans l'agence.",n:["n-lyo-fs","n-lyo-sw"],e:[],
+ pk:[["IP","10.20.1.21 vers l'adresse de gestion de sw-lyo-01"],["UDP","vers le port 161 (SNMP v3)"],["Réponse","Gi1/0/8, VLAN 10"]],
+ tb:[["fs-ca-lyo-01","Hôte 10.20.10.57 - sw-lyo-01 Gi1/0/8 - VLAN 10"]]},
+{t:"L'appliance rapporte à l'Enterprise Manager du siège, par l'overlay IPsec sur la fibre. La règle SD-WAN FS-MGMT choisit ce lien tant qu'il respecte le SLA.",n:["n-lyo-fs","n-lyo-fw","n-inet","n-fw","n-core","n-svc","n-em"],e:["e-lyo-fs-fw","e-lyo-wan1","e-thru-lyo1","e-fw-isp2","e-fw-core","e-core-svc","e-svc-em"],
+ pk:[["IP externe","ESP entre l'adresse WAN1 de fw-lyo-01 et celle de fw-par-01 (UDP 4500 si NAT)"],["IP interne","10.20.1.21 vers 10.10.100.10 (Enterprise Manager)"],["TCP","vers le port 2200 (à valider)"],["SD-WAN","règle FS-MGMT : overlay fibre prioritaire, 4G en secours"]],
+ tb:[["fs-em-par-01","Appliance fs-ca-lyo-01 : connectée, 1 hôte de plus"]]},
+{t:"La fibre tombe. La sonde de qualité détecte la perte, la règle SD-WAN bascule sur l'overlay 4G. L'appliance continue de rapporter, avec moins de débit.",n:["n-lyo-fs","n-lyo-fw","n-inet","n-fw","n-core","n-svc","n-em"],e:["e-lyo-fs-fw","e-lyo-wan2","e-thru-lyo2","e-fw-isp2","e-fw-core","e-core-svc","e-svc-em"],
+ pk:[["Détection","HC-PAR : perte de paquets au-delà du seuil sur le membre 1"],["Bascule","le trafic FS-MGMT passe sur le membre 2 (4G), sans intervention"],["Effet pour Forescout","aucun changement de configuration : seule la latence augmente"]],
+ tb:[["fw-lyo-01","HC-PAR : membre 1 hors SLA, membre 2 actif"]]}]}
+,
+{n:"7. Nomade en VPN",steps:[
+{t:"Un télétravailleur lance FortiClient. Il atteint le FortiGate du siège par Internet.",n:["n-vpn1","n-inet","n-fw"],e:["e-vpn1-inet","e-thru-vpn1","e-fw-isp1"],
+ pk:[["IP","198.51.100.23 (domicile) vers 203.0.113.10 (fw-par-01)"],["UDP","ports 500 puis 4500 (IKE, avec traversée de NAT)"],["Contenu","échange de clés, puis authentification de l'utilisateur"]],
+ tb:[]},
+{t:"Le FortiGate authentifie l'utilisateur auprès de l'annuaire (RADIUS sur NPS, avec MFA) et lui donne une adresse du pool VPN 10.10.200.0/24.",n:["n-fw","n-core","n-svc"],e:["e-fw-core","e-core-svc"],
+ pk:[["RADIUS","UDP 1812 : fw-par-01 vers 10.10.30.10 (NPS)"],["Réponse","Access-Accept, groupe GRP-VPN"],["Adresse","10.10.200.37 attribuée au client"]],
+ tb:[["fw-par-01","Session VPN : m.petit, 10.10.200.37"]]},
+{t:"Point clé : le trafic du nomade entre par le FortiGate puis le core. Il ne traverse aucune distribution, donc le SPAN ne le voit pas.",n:["n-fw","n-core","n-svc"],e:[],
+ pk:[["Chemin","nomade, fw-par, core, serveurs : aucune distribution traversée"],["Conséquence","pas de copie SPAN pour ces hôtes"],["Solutions","interroger le FortiGate (application Connect), ou installer SecureConnector sur le poste"]],
+ tb:[["dist-par-01 / 02","aucun trafic du pool 10.10.200.0/24"]]},
+{t:"Forescout apprend la session : l'Enterprise Manager (ou l'appliance désignée) interroge l'API du FortiGate et crée l'hôte avec ses propriétés VPN.",n:["n-em","n-svc","n-core","n-fw"],e:["~e-svc-em","~e-core-svc","~e-fw-core"],
+ pk:[["IP","10.10.100.10 vers l'interface de gestion de fw-par-01"],["TCP","443 (API REST)"],["Compte","utilisateur d'API dédié, limité aux adresses de l'EM et des appliances"],["Résultat","hôte 10.10.200.37 : utilisateur, équipement, durée de session"]],
+ tb:[["fs-em-par-01","Hôte 10.10.200.37 - source VPN - poste géré : oui"]]},
+{t:"Un poste personnel (BYOD) se connecte aussi. Forescout le range dans le groupe des appareils non gérés connectés par VPN, et peut demander l'agent léger SecureConnector avant d'ouvrir l'accès.",n:["n-vpn2","n-em"],e:[],
+ pk:[["Groupe","Unmanaged Devices Connecting Through VPN (nom à valider dans votre version)"],["SecureConnector","l'agent doit joindre l'appliance à travers le tunnel VPN"],["Politique","observation d'abord, restriction ensuite"]],
+ tb:[["fs-em-par-01","Hôte 10.10.200.52 - BYOD - agent absent"]]},
+{t:"Le poste personnel est non conforme. La politique envoie une action de déconnexion à l'API du FortiGate, qui coupe la session.",n:["n-em","n-svc","n-core","n-fw"],e:["~e-svc-em","~e-core-svc","~e-fw-core"],
+ pk:[["TCP","443 vers l'API du FortiGate"],["Action","déconnecter la session VPN de 10.10.200.52"],["Résultat","l'utilisateur doit se reconnecter ; le motif est journalisé"]],
+ tb:[["fw-par-01","Session 10.10.200.52 supprimée"]]}]}
+,
+{n:"8. Azure : découvrir les machines",steps:[
+{t:"Préparation : dans Entra ID, on crée une application (un principal de service) avec le rôle Reader sur l'abonnement. Forescout s'authentifiera avec elle.",n:["n-azapi"],e:[],
+ pk:[["Application","sp-forescout-reader : identifiant d'application, identifiant du locataire, secret"],["Rôle","Reader sur l'abonnement : lecture seule"],["À décider","les actions sur les VM (démarrer, arrêter) demandent des droits plus larges : à valider avec l'équipe cloud"]],
+ tb:[]},
+{t:"L'Enterprise Manager demande un jeton à Entra ID. La requête sort par le firewall du siège, vers Internet.",n:["n-em","n-svc","n-core","n-fw","n-inet","n-azapi"],e:["~e-svc-em","~e-core-svc","~e-fw-core","~e-fw-isp1","e-thru-api","~e-az-api-inet"],
+ pk:[["IP","10.10.100.10 vers login.microsoftonline.com"],["TCP","443 (HTTPS), OAuth 2.0 avec secret client"],["Firewall","règle de sortie 443 limitée à ces noms"],["Réponse","jeton d'accès à durée limitée"]],
+ tb:[["fw-par-01","Sortie 443 autorisée : FS-EM vers Azure (FQDN)"]]},
+{t:"Avec le jeton, l'intégration interroge l'API Azure Resource Manager : abonnements, VNets, machines virtuelles, tags.",n:["n-azapi","n-azvm"],e:[],
+ pk:[["IP","vers management.azure.com"],["TCP","443 (HTTPS)"],["Requête","liste des machines virtuelles de l'abonnement, avec interfaces réseau et tags"],["Réponse","nom, groupe de ressources, adresses privées, état, tags"]],
+ tb:[["vnet-prod","vm-web-01 10.51.1.4, vm-app-01 10.51.1.5, vm-sql-01 10.51.2.4"]]},
+{t:"Les résultats reviennent à l'Enterprise Manager. Chaque machine devient un hôte avec ses propriétés cloud (abonnement, VNet, tags).",n:["n-azapi","n-inet","n-fw","n-core","n-svc","n-em"],e:["e-az-api-inet","~e-thru-api","e-fw-isp1","e-fw-core","e-core-svc","e-svc-em"],
+ pk:[["Contenu","JSON : machines, interfaces, adresses, tags"],["Fréquence","interrogation périodique, réglable dans l'intégration (à valider)"],["Résultat","3 hôtes cloud créés dans l'inventaire"]],
+ tb:[["fs-em-par-01","Hôtes cloud : vm-web-01, vm-app-01, vm-sql-01 - tag env = prod"]]},
+{t:"Une politique s'appuie sur les tags : les machines sans tag « owner » sont signalées. Il n'y a pas de SPAN dans Azure : la visibilité vient de l'API, pas du trafic.",n:["n-em"],e:[],
+ pk:[["Règle","hôte cloud sans tag owner : étiquette « À corriger »"],["Limite","aucune copie de trafic : pas de classification par le comportement réseau"],["Option","agent dans la machine pour la conformité (à valider)"]],
+ tb:[["fs-em-par-01","1 hôte cloud signalé : vm-sql-01 sans tag owner"]]}]}
+,
+{n:"9. 802.1X filaire",steps:[
+{t:"Un poste se branche sur Gi1/0/12. Le port est en mode 802.1X : le switch ne laisse passer que l'authentification et demande une identité.",n:["n-a1","n-epA"],e:["e-a1-ep"],
+ pk:[["Ethernet","vers 01:80:c2:00:00:03 (adresse réservée 802.1X), type 0x888E (EAPOL)"],["EAP","Request / Identity"],["Port","Gi1/0/12 non autorisé : seul EAPOL passe"]],
+ tb:[["sw-par-acc-01","Gi1/0/12 : authentification en cours (dot1x)"]]},
+{t:"Le poste répond avec son identité. Le switch ne comprend pas EAP : il le transporte dans une requête RADIUS.",n:["n-epA","n-a1"],e:["~e-a1-ep"],
+ pk:[["EAPOL","Response / Identity : host/PC-COMPTA-07.valdorane.local"],["Méthode","PEAP (mot de passe) ou EAP-TLS (certificat), selon la politique"],["Switch","encapsule le message EAP dans RADIUS"]],
+ tb:[]},
+{t:"Le switch envoie la requête RADIUS à l'appliance par son adresse de gestion. Le chemin passe par la distribution et le core.",n:["n-a1","n-d1","n-core","n-svc","n-fs1"],e:["~e-d1-a1","~e-core-d1","e-core-svc","e-svc-fs1"],
+ pk:[["IP","10.10.99.21 (switch) vers 10.10.100.21 (fs-ca-par-01)"],["UDP","port 1812 (authentification), 1813 (comptabilité)"],["Attributs","User-Name, NAS-IP-Address, NAS-Port-Id Gi1/0/12, Calling-Station-Id 3c-52-82-aa-10-21, EAP-Message"],["Secret","secret RADIUS partagé (valeur entre chevrons dans la config)"]],
+ tb:[["fs-ca-par-01","Requête RADIUS reçue de sw-par-acc-01"]]},
+{t:"L'appliance mène l'échange EAP avec le poste, par le switch, et vérifie l'identité auprès de l'annuaire. Le mode exact (jonction au domaine ou LDAP) dépend de la configuration du plugin RADIUS.",n:["n-fs1","n-svc"],e:["~e-svc-fs1"],
+ pk:[["Échange EAP","tunnel TLS, puis authentification de la machine ou de l'utilisateur"],["Annuaire","dc-par-01 : compte valide, groupe GRP-COMPTA"],["Mode d'accès à l'annuaire","à valider avec le guide du module Authentication"]],
+ tb:[["fs-ca-par-01","Authentification réussie : PC-COMPTA-07"]]},
+{t:"L'appliance répond Access-Accept avec le VLAN à appliquer. Le switch ouvre le port dans le VLAN 10 et le poste peut demander son adresse IP.",n:["n-fs1","n-svc","n-core","n-d1","n-a1","n-epA"],e:["~e-svc-fs1","~e-core-svc","e-core-d1","e-d1-a1","e-a1-ep"],
+ pk:[["RADIUS","Access-Accept"],["Attributs VLAN","Tunnel-Type = VLAN, Tunnel-Medium-Type = 802, Tunnel-Private-Group-ID = 10"],["Poste","reçoit EAP-Success"],["Ensuite","DHCP, puis SPAN et SNMP : voir le flux 1"]],
+ tb:[["sw-par-acc-01","Gi1/0/12 : autorisé, VLAN 10, méthode dot1x"]]}]}
+,
+{n:"10. Imprimante sans 802.1X (MAB)",steps:[
+{t:"Une imprimante se branche. Elle n'a pas de supplicant : elle ne répond pas à la demande d'identité.",n:["n-a1","n-epA"],e:["e-a1-ep"],
+ pk:[["EAPOL","Request / Identity envoyé plusieurs fois, sans réponse"],["Délai","le temps d'attente avant l'étape suivante se règle sur le switch"]],
+ tb:[["sw-par-acc-01","Gi1/0/14 : dot1x sans réponse"]]},
+{t:"Le switch bascule en MAB : dès la première trame de l'imprimante, son adresse MAC devient son identité.",n:["n-epA","n-a1"],e:["~e-a1-ep"],
+ pk:[["Ethernet","première trame depuis 00:1e:8f:5a:77:02 (fabricant Canon)"],["MAB","l'adresse MAC sert de nom et de mot de passe"]],
+ tb:[["sw-par-acc-01","Gi1/0/14 : méthode mab"]]},
+{t:"Le switch envoie la requête RADIUS à l'appliance, avec la MAC comme identité.",n:["n-a1","n-d1","n-core","n-svc","n-fs1"],e:["~e-d1-a1","~e-core-d1","e-core-svc","e-svc-fs1"],
+ pk:[["IP","10.10.99.21 vers 10.10.100.21"],["RADIUS","Access-Request : User-Name = 001e8f5a7702, Service-Type = Call-Check"],["UDP","port 1812"]],
+ tb:[]},
+{t:"Il n'y a pas de mot de passe à vérifier : l'appliance regarde ce qu'elle sait de l'équipement (fabricant, options DHCP, classification) et décide.",n:["n-fs1"],e:[],
+ pk:[["Propriétés","fabricant Canon, trafic d'impression observé"],["Classification","imprimante, confiance moyenne"],["Prudence","une MAC se falsifie : on n'accorde qu'un VLAN restreint, avec ACL"]],
+ tb:[["fs-ca-par-01","001e.8f5a.7702 : imprimante, politique MAB"]]},
+{t:"Access-Accept avec le VLAN 50 (imprimantes et IoT). Un équipement inconnu aurait reçu le VLAN de quarantaine 999.",n:["n-fs1","n-svc","n-core","n-d1","n-a1","n-epA"],e:["~e-svc-fs1","~e-core-svc","e-core-d1","e-d1-a1","e-a1-ep"],
+ pk:[["RADIUS","Access-Accept : Tunnel-Private-Group-ID = 50"],["Alternative","VLAN 999 (quarantaine) si l'équipement n'est pas reconnu"]],
+ tb:[["sw-par-acc-01","Gi1/0/14 : autorisé, VLAN 50, méthode mab"]]}]}
+,
+{n:"11. 802.1X Wi-Fi",steps:[
+{t:"Un téléphone s'associe au SSID CORP, configuré en WPA2 ou WPA3 Enterprise. Le point d'accès ne laisse passer que l'authentification.",n:["n-epC","n-ap"],e:["~e-ap-wifi"],
+ pk:[["802.11","association au SSID CORP, gestion de clé 802.1X"],["EAPOL","Response / Identity : c.dubois@valdorane.local"]],
+ tb:[["Point d'accès","Client 8a11.5c2e.9004 : authentification en cours"]]},
+{t:"Le point d'accès transporte l'échange au contrôleur dans le tunnel CAPWAP.",n:["n-ap","n-wlc"],e:["~e-wlc-ap"],
+ pk:[["Tunnel","CAPWAP : UDP 5246 (contrôle) et 5247 (données)"],["Contenu","messages EAP du client"]],
+ tb:[]},
+{t:"Le contrôleur est le client RADIUS : il envoie la requête à l'appliance.",n:["n-wlc","n-core","n-svc","n-fs1"],e:["~e-core-wlc","e-core-svc","e-svc-fs1"],
+ pk:[["IP","10.10.99.30 (WLC) vers 10.10.100.21"],["UDP","port 1812"],["Attributs","Called-Station-Id = adresse de l'AP : CORP, Calling-Station-Id = MAC du client"]],
+ tb:[["fs-ca-par-01","Requête RADIUS reçue de wlc-par-01"]]},
+{t:"L'appliance valide l'utilisateur : PEAP avec ses identifiants du domaine, ou certificat avec EAP-TLS.",n:["n-fs1","n-svc"],e:["~e-svc-fs1"],
+ pk:[["Annuaire","dc-par-01 : c.dubois, groupe GRP-COMPTA"],["Méthode","PEAP-MSCHAPv2 ou EAP-TLS, selon la politique"]],
+ tb:[["fs-ca-par-01","Authentification réussie : c.dubois"]]},
+{t:"Access-Accept : le contrôleur place le client dans le VLAN 20 grâce à l'override AAA et distribue la clé de session à l'AP.",n:["n-fs1","n-svc","n-core","n-wlc","n-ap","n-epC"],e:["~e-svc-fs1","~e-core-svc","e-core-wlc","e-wlc-ap","e-ap-wifi"],
+ pk:[["RADIUS","Access-Accept : VLAN 20 et clé de session"],["Client","connecté, DHCP dans le VLAN 20"]],
+ tb:[["wlc-par-01","Client 8a11.5c2e.9004 : VLAN 20, authentifié par 802.1X"]]}]}
+,
+{n:"12. Non conformité : CoA",steps:[
+{t:"Plus tard, l'antivirus du poste s'arrête. L'appliance le voit et la politique de conformité devient non conforme.",n:["n-fs1"],e:[],
+ pk:[["Propriété","antivirus : arrêté"],["Politique","conformité des postes Windows : non conforme"],["Action","ré-authentifier le port avec le VLAN de quarantaine"]],
+ tb:[["fs-ca-par-01","10.10.10.57 : non conforme"]]},
+{t:"L'appliance envoie une CoA au switch d'accès, sans attendre la prochaine réauthentification.",n:["n-fs1","n-svc","n-core","n-d1","n-a1"],e:["~e-svc-fs1","~e-core-svc","e-core-d1","e-d1-a1"],
+ pk:[["IP","10.10.100.21 vers 10.10.99.21"],["UDP","port 3799"],["RADIUS","CoA-Request ou Disconnect-Request, selon l'action choisie"],["Condition","le switch a aaa server radius dynamic-author avec l'adresse de l'appliance et le secret"]],
+ tb:[["sw-par-acc-01","CoA reçue pour la session Gi1/0/12"]]},
+{t:"Le switch relance l'authentification du port. Le poste repasse par l'échange EAP.",n:["n-a1","n-epA"],e:["e-a1-ep"],
+ pk:[["EAPOL","nouvelle demande d'identité"],["Port","Gi1/0/12 : réauthentification"]],
+ tb:[]},
+{t:"Nouvelle réponse de l'appliance : Access-Accept avec le VLAN 999. Le poste obtient une adresse du réseau restreint, où il n'atteint que les mises à jour.",n:["n-fs1","n-svc","n-core","n-d1","n-a1","n-epA"],e:["~e-svc-fs1","~e-core-svc","e-core-d1","e-d1-a1","e-a1-ep"],
+ pk:[["RADIUS","Access-Accept : Tunnel-Private-Group-ID = 999"],["Effet","le poste perd l'accès au VLAN 10 et aux serveurs"]],
+ tb:[["sw-par-acc-01","Gi1/0/12 : autorisé, VLAN 999 (quarantaine)"]]},
+{t:"Quand le poste redevient conforme, une nouvelle CoA le remet dans le VLAN 10.",n:["n-fs1","n-a1"],e:[],
+ pk:[["Condition","antivirus de nouveau actif"],["Action","CoA, réauthentification, VLAN 10"]],
+ tb:[["fs-em-par-01","10.10.10.57 : conforme, quarantaine levée"]]}]}
+];
+const FIDX=15+13;
+const PLAT=[{"g": "La plateforme", "k": "Vue d'ensemble", "tn": null, "lead": "Forescout voit chaque équipement connecté, comprend ce qu'il est, vérifie son état, agit si besoin, et en garde la preuve.", "body": "<div class=\"step\"><h3>En une phrase</h3><p>Forescout est une plateforme de <b>visibilité et de contrôle des équipements</b> : postes, serveurs, imprimantes, caméras, automates, objets connectés, machines virtuelles dans le cloud. Elle ne se limite pas au NAC (contrôle d'accès) : le NAC n'est que l'un des moyens d'<b>agir</b>.</p></div><div class=\"step\"><h3>Les cinq temps</h3><div class=\"pcs\"><div class=\"pc\" style=\"--c:#009DEA\"><b>1. Discover</b><span>Détecter tout ce qui se connecte, sans agent et sans interrompre le réseau.</span></div><div class=\"pc\" style=\"--c:#2563eb\"><b>2. Classify</b><span>Dire ce que c'est : type, fonction, fabricant, système, appartenance.</span></div><div class=\"pc\" style=\"--c:#7c3aed\"><b>3. Assess</b><span>Mesurer l'état : antivirus, correctifs, services, configuration.</span></div><div class=\"pc\" style=\"--c:#ea580c\"><b>4. Control</b><span>Agir : isoler, déplacer de VLAN, bloquer, notifier, remédier.</span></div><div class=\"pc\" style=\"--c:#059669\"><b>5. Govern</b><span>Suivre, prouver, rapporter, alimenter SIEM, CMDB et audit.</span></div></div><p>Les cinq temps tournent <b>en boucle</b> : un équipement est redécouvert, reclassé et réévalué en permanence. C'est ce qui distingue Forescout d'un inventaire figé.</p></div><div class=\"step\"><h3>Le fil conducteur : Valdorane</h3><p><b>Valdorane Laboratoires</b> est un laboratoire pharmaceutique fictif : un siège avec datacenter, une usine de production (OT / IoT), une agence en SD-WAN, des nomades en VPN et des machines dans Azure. Chaque notion de cette page est appliquée à ce cas réel.</p><table><tr><th>Site</th><th>Ce qu'on y trouve</th><th>Défi pour Forescout</th></tr><tr><td><b>Siège + datacenter</b></td><td class=\"w\">Postes, Wi-Fi, serveurs vSphere, imprimantes</td><td class=\"w\">Volume, diversité, conformité des postes</td></tr><tr><td><b>Usine</b></td><td class=\"w\">Automates, HMI, capteurs, caméras (OT / IoT)</td><td class=\"w\">Ne jamais perturber la production : écoute passive</td></tr><tr><td><b>Agence SD-WAN</b></td><td class=\"w\">Postes et imprimantes distants</td><td class=\"w\">Visibilité à distance, politique cohérente</td></tr><tr><td><b>Nomades VPN</b></td><td class=\"w\">Portables hors du réseau</td><td class=\"w\">Poste sans SPAN : agent ou intégration VPN</td></tr><tr><td><b>Azure</b></td><td class=\"w\">Machines virtuelles</td><td class=\"w\">Pas de SPAN dans le cloud : inventaire par API</td></tr></table></div><div class=\"step\"><h3>Comment lire cette page</h3><p>Allez dans l'ordre : <b>La plateforme</b> (le quoi), <b>Les cinq temps</b> (le comment), <b>les propriétés et le flux d'une politique</b> (le moteur), puis un <b>cas de bout en bout</b>. La partie <b>Mise en œuvre</b> (installation, SPAN, configuration) est en fin de parcours : elle sert à reproduire le tout en lab.</p></div>"}, {"g": null, "k": "Architecture de la plateforme", "tn": ["n-fs1", "n-fs2", "n-em", "n-cc", "n-ind-fs", "n-lyo-fs", "n-azapi"], "lead": "Des appliances qui écoutent et agissent, un manager qui centralise, une console qui pilote.", "body": "<div class=\"step\"><h3>Les composants</h3><table><tr><th>Composant</th><th>Rôle</th><th>Chez Valdorane</th></tr>\n<tr><td>Appliance (Forescout Platform)</td><td class=\"w\">Écoute le trafic, interroge les équipements, applique les politiques, envoie les actions</td><td class=\"w\">2 au siège (une par distribution), 1 à l'usine, 1 à l'agence</td></tr>\n<tr><td>Appliance physique (ex. 6140)</td><td class=\"w\">Même logiciel, sur matériel dédié : plus de débit, aucune dépendance à l'hyperviseur</td><td class=\"w\">1 au datacenter, écoute le core (flux serveurs)</td></tr>\n<tr><td>Enterprise Manager</td><td class=\"w\">Centralise la configuration, les politiques et les rapports de toutes les appliances</td><td class=\"w\">1 au datacenter</td></tr>\n<tr><td>Console</td><td class=\"w\">Interface d'administration : politiques, propriétés, inventaire, journaux</td><td class=\"w\">Poste d'admin réseau-sécurité</td></tr>\n<tr><td>Plugins et modules</td><td class=\"w\">Ajoutent des méthodes de découverte, des propriétés et des actions (switchs, Wi-Fi, AD, VPN, cloud, EDR…)</td><td class=\"w\">Switch, Wireless, RADIUS, AD, VPN, Azure</td></tr>\n<tr><td>eyeInspect + Command Center</td><td class=\"w\">Écoute passive profonde des réseaux industriels (OT)</td><td class=\"w\">Capteur à l'usine, Command Center au DC</td></tr></table></div><div class=\"step\"><h3>Les offres, rattachées aux cinq temps</h3><table><tr><th>Offre</th><th>Temps couverts</th></tr><tr><td>eyeSight</td><td class=\"w\">Discover, Classify, Assess : voir et comprendre</td></tr><tr><td>eyeControl</td><td class=\"w\">Control : agir sur les équipements et le réseau</td></tr><tr><td>eyeSegment</td><td class=\"w\">Govern : cartographier les flux et préparer la segmentation</td></tr><tr><td>eyeExtend</td><td class=\"w\">Echanger avec les autres outils (SIEM, CMDB, EDR, VPN, cloud)</td></tr><tr><td>eyeInspect</td><td class=\"w\">Discover et Assess pour l'industriel (OT)</td></tr></table><p>Les noms et regroupements commerciaux évoluent : vérifiez-les pour votre version <span class=\"tag\">à valider</span>.</p></div><div class=\"step\"><h3>Les trois interfaces d'une appliance</h3><table><tr><th>Interface</th><th>Sert à</th></tr><tr><td>Gestion</td><td class=\"w\">Console, Enterprise Manager, SNMP, services (AD, DNS)</td></tr><tr><td>Monitor</td><td class=\"w\">Reçoit la copie du trafic (SPAN / TAP) : c'est l'oreille</td></tr><tr><td>Response</td><td class=\"w\">Envoie des paquets d'action (redirection, blocage) : c'est la voix</td></tr></table></div>"}, {"g": "Les cinq temps", "k": "1. Discover", "tn": ["n-d1", "n-d2", "n-core", "n-fs1", "n-fs2", "n-ind-fs", "n-lyo-fs", "n-azapi", "n-vc"], "lead": "On ne protège pas ce qu'on ne voit pas : première étape, détecter chaque équipement.", "body": "<div class=\"step\"><h3>Le principe</h3><p>Un équipement apparaît quand il parle ou quand on l'interroge. Forescout combine plusieurs sources pour ne rien rater : l'<b>écoute passive</b>, l'<b>interrogation active</b> et les <b>intégrations</b>.</p></div><div class=\"step\"><h3>Comment Forescout le fait</h3><table><tr><th>Méthode</th><th>Principe</th><th>Exemple</th></tr><tr><td><b>Écoute passive (SPAN / TAP)</b></td><td class=\"w\">Copie du trafic vers l'interface Monitor : DHCP, ARP, DNS, HTTP, protocoles OT</td><td class=\"w\">Distribution du siège, switch de l'usine</td></tr><tr><td><b>Relais DHCP</b></td><td class=\"w\">Les requêtes DHCP sont aussi envoyées à l'appliance : nom, classe, empreinte</td><td class=\"w\">Helper-address sur les VLAN utilisateurs</td></tr><tr><td><b>SNMP / CLI sur les switchs</b></td><td class=\"w\">Table MAC, port, VLAN, LLDP : où est branché l'équipement</td><td class=\"w\">SNMP v3 sur core, distribution, accès</td></tr><tr><td><b>Interrogation active</b></td><td class=\"w\">Sondes sur ports, requêtes sur les postes gérés (WMI, SSH)</td><td class=\"w\">Poste du domaine à contrôler</td></tr><tr><td><b>Intégrations</b></td><td class=\"w\">Annuaire, contrôleur Wi-Fi, VPN, hyperviseur, cloud</td><td class=\"w\">Wi-Fi 9800, FortiGate, vCenter, Azure</td></tr></table><p>Règle d'or : <b>passif d'abord</b>, actif ensuite et avec prudence, surtout en industriel.</p></div><div class=\"step\"><h3>Chez Valdorane</h3><table><tr><th>Zone</th><th>Comment l'équipement est découvert</th></tr><tr><td><b>Siège filaire</b></td><td class=\"w\">SPAN sur dist-par-01/02 + DHCP + SNMP des switchs d'accès</td></tr><tr><td><b>Siège Wi-Fi</b></td><td class=\"w\">Plugin Wireless sur les contrôleurs 9800</td></tr><tr><td><b>Datacenter</b></td><td class=\"w\">vCenter (inventaire des VM) + SPAN du vDS</td></tr><tr><td><b>Usine</b></td><td class=\"w\">SPAN de la zone cellule vers eyeInspect, passif uniquement</td></tr><tr><td><b>Agence</b></td><td class=\"w\">Appliance locale, SPAN du switch d'agence</td></tr><tr><td><b>Nomades VPN</b></td><td class=\"w\">Intégration FortiGate (VPN) ou agent SecureConnector</td></tr><tr><td><b>Azure</b></td><td class=\"w\">API Azure (application avec rôle Reader) : pas de SPAN dans le cloud</td></tr></table></div><div class=\"step\"><h3>Dans la console</h3><p>Les hôtes détectés apparaissent dans l'<b>Inventaire</b> et la <b>Vue d'ensemble</b> (menu Home / Asset Inventory) <span class=\"tag\">à valider</span>. Les connecteurs se règlent dans <b>Options</b> (Switch, Wireless, VPN, Azure).</p></div><div class=\"step\"><h3>Propriétés produites ou utilisées</h3><div class=\"chips\"><span class=\"chip\">IP Address</span><span class=\"chip\">MAC Address</span><span class=\"chip\">DHCP Hostname</span><span class=\"chip\">Switch IP and Port Name</span><span class=\"chip\">Wireless AP / SSID</span><span class=\"chip\">NIC Vendor</span></div><p>Voir la page <b>Les propriétés</b> pour le détail.</p></div>"}, {"g": null, "k": "2. Classify", "tn": ["n-fs1", "n-fs2", "n-em", "n-ind-fs", "n-ind-plc", "n-lyo-ep"], "lead": "Une adresse MAC ne dit pas ce qu'est l'équipement. La classification lui donne un sens métier.", "body": "<div class=\"step\"><h3>Le principe</h3><p>Classifier, c'est attribuer à chaque équipement une <b>fonction</b> (poste, imprimante, caméra, automate…) à partir d'indices <b>combinés</b>. Aucun indice seul n'est fiable : on en additionne plusieurs.</p></div><div class=\"step\"><h3>Comment Forescout le fait</h3><table><tr><th>Indice</th><th>Ce qu'il dit</th><th>Fiabilité</th></tr><tr><td><b>Fabricant de la carte (OUI de la MAC)</b></td><td class=\"w\">Siemens, HP, Axis…</td><td class=\"w\">Moyenne</td></tr><tr><td><b>DHCP (nom, classe, options)</b></td><td class=\"w\">Famille d'OS, type d'appareil</td><td class=\"w\">Bonne</td></tr><tr><td><b>Ports ouverts / bannières</b></td><td class=\"w\">9100 = imprimante, 102 = automate S7, 554 = caméra</td><td class=\"w\">Bonne</td></tr><tr><td><b>User-Agent HTTP</b></td><td class=\"w\">Navigateur, mobile ou poste</td><td class=\"w\">Bonne</td></tr><tr><td><b>Protocoles observés</b></td><td class=\"w\">S7, Modbus, EtherNet/IP = industriel</td><td class=\"w\">Très bonne</td></tr><tr><td><b>Empreinte d'OS (passive ou active)</b></td><td class=\"w\">Windows, Linux, iOS…</td><td class=\"w\">Bonne</td></tr></table><p>Les politiques de classification examinent ces propriétés dans l'ordre et posent la propriété <b>Function</b>. Un équipement non reconnu reste « Inconnu » : c'est une alerte en soi.</p></div><div class=\"step\"><h3>Chez Valdorane</h3><table><tr><th>Équipement</th><th>Indices</th><th>Fonction obtenue</th></tr><tr><td><b>PC-COMPTA-07</b></td><td class=\"w\">DHCP Windows, ports 135 / 445, membre du domaine</td><td class=\"w\">Poste Windows</td></tr><tr><td><b>Imprimante HP étage 2</b></td><td class=\"w\">Fabricant HP, port 9100, bannière</td><td class=\"w\">Imprimante</td></tr><tr><td><b>Automate S7-1500</b></td><td class=\"w\">Fabricant Siemens, port 102, protocole S7</td><td class=\"w\">Automate (PLC)</td></tr><tr><td><b>Caméra du quai</b></td><td class=\"w\">Fabricant Axis, port 554</td><td class=\"w\">Caméra IP</td></tr><tr><td><b>Smartphone invité</b></td><td class=\"w\">User-Agent iOS, DHCP Apple</td><td class=\"w\">Mobile</td></tr></table></div><div class=\"step\"><h3>Dans la console</h3><p>Les politiques de classification vivent dans le <b>Policy Manager</b> : modèles de la famille « Classification » <span class=\"tag\">à valider</span>. Résultat visible dans l'inventaire (colonne Function).</p></div><div class=\"step\"><h3>Propriétés produites ou utilisées</h3><div class=\"chips\"><span class=\"chip\">Function</span><span class=\"chip\">Network Function</span><span class=\"chip\">OS Fingerprint</span><span class=\"chip\">Vendor and Model</span><span class=\"chip\">Open Ports</span><span class=\"chip\">DHCP Class ID</span><span class=\"chip\">HTTP User Agent</span></div><p>Voir la page <b>Les propriétés</b> pour le détail.</p></div>"}, {"g": null, "k": "3. Assess", "tn": ["n-fs1", "n-epA", "n-svc", "n-vc"], "lead": "Savoir ce qu'est un équipement ne suffit pas : est-il dans un état acceptable ?", "body": "<div class=\"step\"><h3>Le principe</h3><p>Évaluer, c'est comparer l'état réel de l'équipement à ce que la politique de sécurité exige : antivirus actif et à jour, correctifs, services interdits, comptes administrateurs locaux, chiffrement.</p></div><div class=\"step\"><h3>Comment Forescout le fait</h3><table><tr><th>Mode</th><th>Principe</th><th>Limite</th></tr><tr><td><b>Sans agent (poste géré du domaine)</b></td><td class=\"w\">Interrogation distante (WMI / RPC) avec un compte de service</td><td class=\"w\">Exige le réseau et les droits ouverts</td></tr><tr><td><b>Avec agent SecureConnector</b></td><td class=\"w\">Petit agent qui remonte l'état, même hors réseau</td><td class=\"w\">À déployer sur les postes</td></tr><tr><td><b>Linux / macOS</b></td><td class=\"w\">SSH ou agent</td><td class=\"w\">Selon l'OS</td></tr><tr><td><b>Équipements sans agent possible</b></td><td class=\"w\">Évaluation indirecte : ports, protocoles, comportement</td><td class=\"w\">Pas de contrôle de configuration</td></tr><tr><td><b>Outils tiers (EDR, scanner de vulnérabilités)</b></td><td class=\"w\">Échange via eyeExtend : Forescout récupère leur verdict</td><td class=\"w\">Dépend de l'intégration</td></tr></table><p>Une propriété que Forescout ne peut pas lire est dite <b>irrésolue</b> : la politique décide alors si elle compte comme vraie, fausse ou inconnue.</p></div><div class=\"step\"><h3>Chez Valdorane</h3><table><tr><th>Cible</th><th>Contrôle</th><th>Moyen</th></tr><tr><td><b>Postes Windows du siège</b></td><td class=\"w\">Antivirus actif et à jour, correctifs critiques, aucun partage interdit</td><td class=\"w\">Sans agent + SecureConnector</td></tr><tr><td><b>Nomades VPN</b></td><td class=\"w\">Même niveau que le siège, avant tout accès</td><td class=\"w\">SecureConnector</td></tr><tr><td><b>Serveurs vSphere</b></td><td class=\"w\">Inventaire et état de l'hôte</td><td class=\"w\">vCenter</td></tr><tr><td><b>Machines Azure</b></td><td class=\"w\">Existence, étiquettes, état d'allumage</td><td class=\"w\">API Azure</td></tr><tr><td><b>Automates</b></td><td class=\"w\">Pas de contrôle intrusif : suivi des protocoles et micrologiciel connu</td><td class=\"w\">eyeInspect (passif)</td></tr></table></div><div class=\"step\"><h3>Dans la console</h3><p>Les contrôles de conformité se construisent dans le Policy Manager, famille « Compliance » : chaque <b>sous-règle</b> teste une propriété d'état.</p></div><div class=\"step\"><h3>Propriétés produites ou utilisées</h3><div class=\"chips\"><span class=\"chip\">Windows Manageable</span><span class=\"chip\">Antivirus Installed</span><span class=\"chip\">Antivirus Update Date</span><span class=\"chip\">Missing Windows Updates</span><span class=\"chip\">Running Services</span><span class=\"chip\">Local Administrators</span></div><p>Voir la page <b>Les propriétés</b> pour le détail.</p></div>"}, {"g": null, "k": "4. Control", "tn": ["n-a1", "n-a2", "n-a3", "n-d1", "n-wlc", "n-fw", "n-fs1", "n-lyo-sw"], "lead": "Voir sans agir n'est que de l'inventaire. Le contrôle applique la décision de la politique.", "body": "<div class=\"step\"><h3>Le principe</h3><p>Quand une règle correspond, Forescout déclenche des <b>actions</b>. Elles peuvent être progressives : prévenir, restreindre, puis isoler.</p></div><div class=\"step\"><h3>Comment Forescout le fait</h3><table><tr><th>Famille d'actions</th><th>Exemples</th><th>Mécanisme</th></tr><tr><td><b>Réseau</b></td><td class=\"w\">Changer de VLAN, appliquer une ACL, couper un port</td><td class=\"w\">SNMP / CLI sur le switch, RADIUS CoA</td></tr><tr><td><b>Sans fil</b></td><td class=\"w\">Déconnecter ou déplacer un client Wi-Fi</td><td class=\"w\">Contrôleur Wi-Fi</td></tr><tr><td><b>Pare-feu</b></td><td class=\"w\">Ajouter à un groupe, bloquer une IP</td><td class=\"w\">Intégration pare-feu</td></tr><tr><td><b>Poste</b></td><td class=\"w\">Arrêter un service, tuer un processus, désactiver la carte</td><td class=\"w\">Agent / accès distant</td></tr><tr><td><b>Utilisateur</b></td><td class=\"w\">Rediriger vers un portail, envoyer un mail, notifier</td><td class=\"w\">Interface Response, SMTP</td></tr><tr><td><b>Marquage</b></td><td class=\"w\">Ajouter à un groupe ou à une étiquette</td><td class=\"w\">Interne</td></tr></table><p>Deux principes : <b>commencer par notifier</b> avant de bloquer, et prévoir un <b>retour arrière</b> automatique quand l'équipement redevient conforme.</p></div><div class=\"step\"><h3>Chez Valdorane</h3><table><tr><th>Cas</th><th>Action</th></tr><tr><td><b>Poste dont l'antivirus est obsolète</b></td><td class=\"w\">Mail à l'utilisateur, puis redirection vers la page de mise à jour</td></tr><tr><td><b>Poste sans antivirus</b></td><td class=\"w\">Déplacement vers le VLAN de quarantaine 999 + CoA</td></tr><tr><td><b>Imprimante inconnue</b></td><td class=\"w\">VLAN restreint de l'imprimerie</td></tr><tr><td><b>Invité</b></td><td class=\"w\">VLAN invité 90 via portail captif</td></tr><tr><td><b>Équipement industriel jamais vu</b></td><td class=\"w\">Alerte seulement : jamais de coupure automatique à l'usine</td></tr></table></div><div class=\"step\"><h3>Dans la console</h3><p>Les actions se règlent <b>dans chaque règle</b> d'une politique. Leur déclenchement peut être immédiat ou différé, et annulable.</p></div><div class=\"step\"><h3>Propriétés produites ou utilisées</h3><div class=\"chips\"><span class=\"chip\">Switch Port</span><span class=\"chip\">VLAN</span><span class=\"chip\">Authentication</span><span class=\"chip\">Compliance status</span><span class=\"chip\">Tags / Groups</span></div><p>Voir la page <b>Les propriétés</b> pour le détail.</p></div>"}, {"g": null, "k": "5. Govern", "tn": ["n-em", "n-cc", "n-svc"], "lead": "Prouver ce qui se passe : pour l'exploitation, la direction et l'auditeur.", "body": "<div class=\"step\"><h3>Le principe</h3><p>Gouverner, c'est garder la maîtrise dans le temps : tableaux de bord, rapports, journaux, droits d'administration, échanges avec les autres outils, et préparation de la segmentation.</p></div><div class=\"step\"><h3>Comment Forescout le fait</h3><table><tr><th>Besoin</th><th>Ce qui y répond</th></tr><tr><td><b>Où en est-on ?</b></td><td class=\"w\">Tableaux de bord de conformité et d'inventaire</td></tr><tr><td><b>Qui a fait quoi ?</b></td><td class=\"w\">Journal des actions et des politiques, journal d'audit</td></tr><tr><td><b>Qui peut administrer ?</b></td><td class=\"w\">Rôles et droits d'administration, annuaire</td></tr><tr><td><b>Alimenter les autres outils</b></td><td class=\"w\">Syslog vers SIEM, CMDB, ticketing (eyeExtend)</td></tr><tr><td><b>Segmenter proprement</b></td><td class=\"w\">eyeSegment : matrice des flux entre zones avant d'imposer des règles</td></tr><tr><td><b>Rapporter</b></td><td class=\"w\">Rapports planifiés par zone ou par politique</td></tr></table></div><div class=\"step\"><h3>Chez Valdorane</h3><table><tr><th>Besoin</th><th>Mise en place chez Valdorane</th></tr><tr><td><b>Direction</b></td><td class=\"w\">Rapport mensuel de conformité des postes par site</td></tr><tr><td><b>SOC</b></td><td class=\"w\">Syslog des alertes vers le SIEM</td></tr><tr><td><b>Inventaire</b></td><td class=\"w\">Synchronisation de l'inventaire vers la CMDB</td></tr><tr><td><b>Audit pharma</b></td><td class=\"w\">Preuve que les équipements de production sont répertoriés et isolés</td></tr><tr><td><b>Projet segmentation</b></td><td class=\"w\">Matrice des flux siège / usine / agence avant de durcir les ACL</td></tr></table></div><div class=\"step\"><h3>Dans la console</h3><p>Les rapports et tableaux de bord se trouvent dans la Console (menus Reports / Home) et dans le portail de rapports <span class=\"tag\">à valider</span>.</p></div><div class=\"step\"><h3>Propriétés produites ou utilisées</h3><div class=\"chips\"><span class=\"chip\">Policy status</span><span class=\"chip\">Compliance status</span><span class=\"chip\">Last seen</span><span class=\"chip\">Audit log</span></div><p>Voir la page <b>Les propriétés</b> pour le détail.</p></div>"}, {"g": "Les mécanismes", "k": "Les propriétés (properties)", "tn": null, "lead": "Tout dans Forescout repose sur des propriétés : une politique ne fait que les tester.", "body": "<div class=\"step\"><h3>Ce qu'est une propriété</h3><p>Une propriété est une <b>information sur un équipement</b> : son IP, son fabricant, son antivirus, son port de switch. Elle a un <b>nom</b>, un <b>type</b> (texte, nombre, booléen, liste) et une <b>valeur</b>. Une politique sera toujours de la forme : <i>si propriété X vaut Y, alors action Z</i>.</p></div><div class=\"step\"><h3>D'où vient la valeur</h3><ol><li>Un <b>plugin</b> ou une méthode de découverte lit la source (switch, AD, agent, trafic).</li><li>La valeur est stockée sur l'équipement dans l'inventaire.</li><li>La politique la <b>résout</b> : elle la relit à chaque évaluation selon son intervalle.</li><li>Si elle n'est pas lisible : propriété <b>irrésolue</b>, traitée selon le réglage de la politique (vrai, faux ou inconnu).</li></ol></div><div class=\"step\"><h3>Explorateur de propriétés (cas Valdorane)</h3><div class=\"ctl\"><input id=\"pq\" placeholder=\"Rechercher une propriété…\" style=\"padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;min-width:220px\"> <span id=\"pf\"></span></div><table id=\"ptab\"></table><p><span class=\"tag\">nom exact à valider</span> Les noms et la disponibilité des propriétés varient selon la version et les plugins installés.</p></div>"}, {"g": null, "k": "Le flux d'une politique (policy flow)", "tn": null, "lead": "Le moteur de Forescout : comment un équipement traverse les politiques et finit par déclencher une action.", "body": "<div class=\"step\"><h3>Anatomie d'une politique</h3><div class=\"pfa\"><div><b>1. Portée</b><span>Qui est évalué ?<br>segments, groupes, IP</span></div><i>›</i><div><b>2. Règle principale</b><span>Filtre d'entrée<br>conditions sur propriétés</span></div><i>›</i><div><b>3. Sous-règles</b><span>Testées dans l'ordre<br>la première vraie gagne</span></div><i>›</i><div><b>4. Actions</b><span>Déclenchées par la sous-règle<br>immédiat ou différé</span></div></div></div><div class=\"step\"><h3>Les règles du jeu</h3><ul><li>Un équipement hors portée est ignoré par la politique.</li><li>Il passe ensuite par la <b>règle principale</b> : s'il ne correspond pas, il est « non pertinent » pour cette politique.</li><li>Les <b>sous-règles</b> sont lues <b>de haut en bas</b> : la première qui correspond s'applique, les suivantes sont ignorées. L'ordre est donc essentiel.</li><li>Une dernière sous-règle « non correspondant » rattrape tout le reste : c'est le filet de sécurité.</li><li>La politique est <b>réévaluée</b> régulièrement et à chaque changement de propriété : un équipement qui devient conforme sort de la quarantaine.</li><li>Les politiques sont elles-mêmes <b>ordonnées</b> : la classification doit passer avant les politiques qui utilisent la fonction <span class=\"tag\">à valider</span>.</li></ul></div><div class=\"step\"><h3>Simulateur : faites traverser les politiques à un équipement</h3><div id=\"pfw\"></div></div><div class=\"step\"><h3>Les politiques de Valdorane</h3><table><tr><th>Ordre</th><th>Politique</th><th>Portée</th><th>Rôle</th></tr><tr><td><b>1</b></td><td class=\"w\">Classification</td><td class=\"w\">Tous les équipements</td><td class=\"w\">Pose la fonction (poste, imprimante, automate, mobile)</td></tr><tr><td><b>2</b></td><td class=\"w\">Corporate / Invité</td><td class=\"w\">Tous</td><td class=\"w\">Sépare réseau d'entreprise, objets connus et invités</td></tr><tr><td><b>3</b></td><td class=\"w\">Conformité Windows</td><td class=\"w\">Postes du domaine</td><td class=\"w\">Antivirus, correctifs, quarantaine</td></tr></table></div>"}, {"g": "Cas réel", "k": "Un équipement, de bout en bout", "tn": null, "lead": "Un poste se branche chez Valdorane : on suit les cinq temps.", "body": "<div class=\"step\"><h3>Le scénario</h3><p>Un technicien branche <b>PC-COMPTA-07</b> sur une prise du 1er étage du siège.</p><table><tr><th>Temps</th><th>Ce qui se passe</th><th>Propriétés en jeu</th></tr><tr><td><b>Discover</b></td><td class=\"w\">Le DHCP et le SNMP du switch d'accès révèlent l'IP, la MAC, le port</td><td class=\"w\">IP Address, MAC Address, Switch Port</td></tr><tr><td><b>Classify</b></td><td class=\"w\">DHCP Windows + ports 135 / 445 + domaine : Poste Windows</td><td class=\"w\">Function, OS Fingerprint</td></tr><tr><td><b>Assess</b></td><td class=\"w\">Interrogation sans agent : l'antivirus est installé mais obsolète</td><td class=\"w\">Antivirus Update Date</td></tr><tr><td><b>Control</b></td><td class=\"w\">Sous-règle « AV obsolète » : mail à l'utilisateur, redirection vers la mise à jour</td><td class=\"w\">Compliance status</td></tr><tr><td><b>Govern</b></td><td class=\"w\">L'événement remonte au tableau de bord et au SIEM</td><td class=\"w\">Audit log</td></tr></table></div><div class=\"step\"><h3>À vous de jouer</h3><p>Les <b>12 flux interactifs</b> (partie Mise en œuvre) rejouent ce parcours paquet par paquet : poste filaire, Wi-Fi, usine, agence, VPN, Azure, 802.1X, MAB et CoA. Ouvrez-les pour voir les en-têtes et l'état des équipements à chaque saut.</p><div class=\"ctl\"><button class=\"pri gotoflux\">Ouvrir les flux interactifs</button></div></div>"}, {"g": "Le site Valdorane", "k": "Paramètres du site fictif", "tn": null, "lead": "Les adresses, VLAN, DHCP, annuaire et services utilisés partout dans cette page.", "body": "<div class=\"step\"><h3>Sites et plages</h3><table><tr><th>Site</th><th>Plage</th><th>Gestion Forescout</th><th>Équipement Forescout</th></tr><tr><td><b>Siège (Paris)</b></td><td class=\"w\">10.10.0.0/16</td><td class=\"w\">10.10.100.0/24, passerelle 10.10.100.1</td><td class=\"w\">fs-ca-par-01 .21, fs-ca-par-02 .22, EM fs-em-par-01 .10, fs-pa-par-01 (physique) .25</td></tr><tr><td><b>Datacenter (Paris)</b></td><td class=\"w\">10.10.30.0/24 (serveurs)</td><td class=\"w\">même VLAN 100</td><td class=\"w\">vCenter 10.10.99.5, Command Center 10.10.100.30</td></tr><tr><td><b>Usine</b></td><td class=\"w\">10.20.100.0/24 gestion, cellules 10.20.110.0/24 et 10.20.120.0/24</td><td class=\"w\">10.20.100.0/24</td><td class=\"w\">fs-ca-ind-01 .21 (eyeInspect + eyeSight), capteur passif</td></tr><tr><td><b>Agence (Lyon)</b></td><td class=\"w\">10.20.1.0/24</td><td class=\"w\">10.20.1.0/24</td><td class=\"w\">fs-ca-lyo-01 .21</td></tr><tr><td><b>Nomades VPN</b></td><td class=\"w\">10.10.200.0/24 (pool FortiClient)</td><td class=\"w\">-</td><td class=\"w\">SecureConnector / intégration FortiGate</td></tr><tr><td><b>Azure</b></td><td class=\"w\">10.51.0.0/22</td><td class=\"w\">-</td><td class=\"w\">Plugin Azure (API)</td></tr></table></div><div class=\"step\"><h3>VLAN du siège</h3><table><tr><th>VLAN</th><th>Nom</th><th>Réseau</th><th>Usage</th></tr><tr><td><b>10</b></td><td class=\"w\">USER-WIRED</td><td class=\"w\">10.10.10.0/23, VIP .1</td><td class=\"w\">Postes filaires et VoIP</td></tr><tr><td><b>20</b></td><td class=\"w\">USER-WIFI</td><td class=\"w\">10.10.20.0/24</td><td class=\"w\">SSID CORP, postes gérés</td></tr><tr><td><b>30</b></td><td class=\"w\">SERVEURS</td><td class=\"w\">10.10.30.0/24</td><td class=\"w\">AD, DNS, DHCP, NTP, SMTP</td></tr><tr><td><b>40</b></td><td class=\"w\">IMPRIMANTES</td><td class=\"w\">10.10.40.0/24</td><td class=\"w\">Imprimantes et copieurs</td></tr><tr><td><b>50</b></td><td class=\"w\">IOT-GTB</td><td class=\"w\">10.10.50.0/24</td><td class=\"w\">Caméras, badges, GTB</td></tr><tr><td><b>60</b></td><td class=\"w\">BYOD</td><td class=\"w\">10.10.60.0/24</td><td class=\"w\">Mobiles personnels</td></tr><tr><td><b>90</b></td><td class=\"w\">INVITES</td><td class=\"w\">10.10.90.0/24</td><td class=\"w\">Portail captif, Internet seul</td></tr><tr><td><b>99</b></td><td class=\"w\">ADMIN</td><td class=\"w\">10.10.99.0/24</td><td class=\"w\">adm-par-01 10.10.99.50, loopbacks</td></tr><tr><td><b>100</b></td><td class=\"w\">FS-MGMT</td><td class=\"w\">10.10.100.0/24</td><td class=\"w\">Gestion Forescout</td></tr><tr><td><b>101</b></td><td class=\"w\">OOB</td><td class=\"w\">10.10.101.0/24</td><td class=\"w\">BMC et gestion hors bande</td></tr><tr><td><b>999</b></td><td class=\"w\">QUARANTAINE</td><td class=\"w\">10.10.249.0/24</td><td class=\"w\">Équipements non conformes</td></tr></table></div><div class=\"step\"><h3>Services d'infrastructure</h3><table><tr><th>Service</th><th>Serveur</th><th>Détails</th></tr><tr><td><b>Annuaire AD DS</b></td><td class=\"w\">dc-par-01 10.10.30.10, dc-par-02 10.10.30.11</td><td class=\"w\">Domaine valdorane.local, LDAPS 636, forêt à un domaine</td></tr><tr><td><b>DNS</b></td><td class=\"w\">mêmes contrôleurs de domaine</td><td class=\"w\">Zones directe et inverse, enregistrements fs-* avec PTR</td></tr><tr><td><b>DHCP</b></td><td class=\"w\">dc-par-01 et dc-par-02 en basculement</td><td class=\"w\">Étendues par VLAN, bail 8 jours (filaire), 1 jour (invités)</td></tr><tr><td><b>Relais DHCP</b></td><td class=\"w\">SVI des distributions</td><td class=\"w\">Serveurs DHCP + les deux appliances (copie pour la découverte)</td></tr><tr><td><b>NTP</b></td><td class=\"w\">ntp-par-01 10.10.30.12</td><td class=\"w\">Stratum interne, toute l'infrastructure</td></tr><tr><td><b>SMTP</b></td><td class=\"w\">smtp-par-01 10.10.30.25</td><td class=\"w\">Relais pour les notifications de Forescout</td></tr><tr><td><b>Syslog / SIEM</b></td><td class=\"w\">siem-par-01 10.10.30.40</td><td class=\"w\">Réception des journaux Forescout (TLS)</td></tr><tr><td><b>PKI</b></td><td class=\"w\">ca-par-01 (AD CS)</td><td class=\"w\">Certificats de la Console et LDAPS</td></tr></table></div><div class=\"step\"><h3>Comptes et groupes</h3><table><tr><th>Objet</th><th>Nom</th><th>Rôle</th></tr><tr><td><b>Compte de service</b></td><td class=\"w\">svc-fs-ldap</td><td class=\"w\">Lecture de l'annuaire (LDAPS), aucun droit d'ouverture de session</td></tr><tr><td><b>Compte de service</b></td><td class=\"w\">svc-fs-remote</td><td class=\"w\">Inspection distante des postes (WMI / RPC), restreint par GPO</td></tr><tr><td><b>Groupe</b></td><td class=\"w\">GRP-FS-ADMIN</td><td class=\"w\">Administrateurs complets de la Console</td></tr><tr><td><b>Groupe</b></td><td class=\"w\">GRP-FS-LECTURE</td><td class=\"w\">Lecture seule : SOC et direction</td></tr><tr><td><b>Groupe</b></td><td class=\"w\">GRP-FS-HELPDESK</td><td class=\"w\">Voir l'inventaire et débloquer un poste</td></tr><tr><td><b>Groupes métier</b></td><td class=\"w\">GRP-COMPTA, GRP-PROD, GRP-RD</td><td class=\"w\">Utilisés dans les politiques</td></tr><tr><td><b>SNMP v3</b></td><td class=\"w\">utilisateur fs-snmp, authPriv SHA / AES</td><td class=\"w\">Sur tous les switchs et contrôleurs</td></tr></table></div><div class=\"step\"><h3>Configuration DHCP (serveur Windows)</h3><div class=\"code\"><pre data-c=\"dhcpsrv\"></pre></div></div><div class=\"step\"><h3>Annuaire AD et DNS</h3><div class=\"code\"><pre data-c=\"adcfg\"></pre></div></div>"}, {"g": null, "k": "Appliance physique (6140)", "tn": ["n-fshw", "n-core", "n-em", "n-svc"], "lead": "Quand et pourquoi on choisit du matériel dédié, et comment le mettre en service.", "body": "<div class=\"step\"><h3>Pourquoi une appliance physique</h3><p>Une appliance <b>physique</b> exécute le même logiciel qu'une machine virtuelle, sur un matériel dédié. On la choisit quand :</p><ul><li>le débit à écouter est élevé (liaisons 10 Gb/s et plus sur le core ou le datacenter) ;</li><li>on veut <b>aucune dépendance</b> à l'hyperviseur ni au vDS ;</li><li>le site n'a pas de virtualisation (usine, petite agence) ;</li><li>la cible est une zone critique où l'on veut maîtriser le matériel.</li></ul></div><div class=\"step\"><h3>Chez Valdorane</h3><p><b>fs-pa-par-01</b> (modèle <b>Forescout 6140</b>, exemple) est installée en salle serveurs. Elle écoute une session SPAN du <b>core</b> sur les VLAN serveurs (30, 99), là où passe le trafic est-ouest du datacenter que les distributions ne voient pas. Elle est gérée par le même Enterprise Manager que les VM.</p><p><span class=\"tag\">à valider</span> La référence « 6140 » est donnée à titre d'exemple : vérifiez le modèle, le nombre d'hôtes supporté et les ports dans la fiche technique et le Sizing Guide de votre version.</p></div><div class=\"step\"><h3>Comparaison</h3><table><tr><th>Critère</th><th>Appliance VM</th><th>Appliance physique</th></tr><tr><td><b>Déploiement</b></td><td class=\"w\">OVA sur ESXi, rapide</td><td class=\"w\">Racking, câblage, mise en service</td></tr><tr><td><b>Débit d'écoute</b></td><td class=\"w\">Limité par l'hôte et le vDS</td><td class=\"w\">Ports dédiés 1 / 10 Gb/s (selon modèle)</td></tr><tr><td><b>Résilience</b></td><td class=\"w\">HA de l'hyperviseur</td><td class=\"w\">Alimentations redondantes, pièces de rechange</td></tr><tr><td><b>Gestion hors bande</b></td><td class=\"w\">Console vCenter</td><td class=\"w\">BMC dédié sur le VLAN 101</td></tr><tr><td><b>Coût</b></td><td class=\"w\">Licence seule</td><td class=\"w\">Matériel + licence + support</td></tr><tr><td><b>Interfaces</b></td><td class=\"w\">vmnic et groupes de ports</td><td class=\"w\">Ports physiques : gestion, monitor, response</td></tr></table></div><div class=\"step\"><h3>Câblage et ports</h3><table><tr><th>Port de l'appliance</th><th>Rôle</th><th>Connecté à</th><th>VLAN</th></tr><tr><td><b>Gestion (eth0)</b></td><td class=\"w\">Console, EM, SNMP, services</td><td class=\"w\">core-par-01 Te1/1/1</td><td class=\"w\">100 (accès)</td></tr><tr><td><b>Monitor (eth1)</b></td><td class=\"w\">Reçoit la copie du trafic</td><td class=\"w\">core-par-01 Te1/1/2 (destination SPAN)</td><td class=\"w\">aucun, pas d'IP</td></tr><tr><td><b>Response (eth2)</b></td><td class=\"w\">Envoie les paquets d'action</td><td class=\"w\">core-par-01 Te1/1/3</td><td class=\"w\">trunk 10, 20, 30, 40, 50, 60, 90</td></tr><tr><td><b>BMC (hors bande)</b></td><td class=\"w\">Allumer, console distante, mise à jour matérielle</td><td class=\"w\">switch OOB Gi0/0/1</td><td class=\"w\">101, IP 10.10.101.25</td></tr></table><p>Les noms de ports (eth0, eth1, eth2) suivent le rôle ; l'affectation physique exacte dépend du modèle <span class=\"tag\">à valider</span>.</p></div><div class=\"step\"><h3>Mise en service</h3><ol><li>Installer le matériel dans le rack, brancher les deux alimentations sur deux circuits.</li><li>Brancher gestion, monitor, response et BMC comme ci-dessus.</li><li>Configurer le BMC (IP 10.10.101.25, mot de passe unique, certificat), puis ouvrir la console distante.</li><li>Lancer l'assistant initial : nom fs-pa-par-01, IP 10.10.100.25, passerelle 10.10.100.1, DNS, NTP, mot de passe administrateur.</li><li>Dans la Console, ajouter l'appliance à l'Enterprise Manager, appliquer la licence, puis choisir ses politiques.</li><li>Configurer la session SPAN sur le core, puis vérifier que l'appliance voit des hôtes sur les VLAN 30 et 99.</li></ol><div class=\"code\"><pre data-c=\"hwsw\"></pre></div><div class=\"code\"><pre data-c=\"hwsheet\"></pre></div></div>"}, {"g": null, "k": "Sécurité et confidentialité de l'appliance", "tn": ["n-fshw", "n-fs1", "n-fs2", "n-em"], "lead": "Une appliance de sécurité est une cible de choix : on la protège, et on protège les données qu'elle collecte.", "body": "<div class=\"step\"><h3>Ce que l'appliance sait de vous</h3><p>Elle stocke, pour chaque équipement : adresse MAC et IP, nom d'hôte, fabricant, système, ports, utilisateur connecté, groupes AD, historique de connexion et résultats de conformité. Ce sont des <b>données personnelles</b> dès qu'elles se rattachent à une personne (utilisateur, poste nominatif). Elles relèvent du RGPD et de la politique de sécurité.</p></div><div class=\"step\"><h3>Protéger les accès</h3><table><tr><th>Mesure</th><th>Chez Valdorane</th></tr><tr><td><b>Comptes nominatifs, jamais partagés</b></td><td class=\"w\">Console via l'annuaire, groupes GRP-FS-ADMIN / LECTURE / HELPDESK</td></tr><tr><td><b>Rôles à moindre privilège</b></td><td class=\"w\">SOC et direction en lecture seule ; helpdesk limité à l'inventaire et au déblocage</td></tr><tr><td><b>Compte local de secours</b></td><td class=\"w\">Mot de passe long dans le coffre, utilisé seulement si l'annuaire est HS</td></tr><tr><td><b>Authentification forte</b></td><td class=\"w\">MFA ou SAML pour la Console si votre version le permet <span class=\"tag\">à valider</span></td></tr><tr><td><b>Accès SSH et Console</b></td><td class=\"w\">Uniquement depuis adm-par-01 (10.10.99.50), filtré par ACL</td></tr><tr><td><b>BMC</b></td><td class=\"w\">VLAN 101 isolé, hors de la production, mot de passe unique par appareil</td></tr><tr><td><b>Changer les mots de passe par défaut</b></td><td class=\"w\">Dès la mise en service, y compris SNMP, BMC et bases</td></tr></table></div><div class=\"step\"><h3>Chiffrer les échanges</h3><table><tr><th>Flux</th><th>Protection</th></tr><tr><td><b>Console vers appliance</b></td><td class=\"w\">HTTPS avec certificat de l'AC interne (ca-par-01), pas le certificat auto-signé</td></tr><tr><td><b>Appliance vers annuaire</b></td><td class=\"w\">LDAPS 636 avec vérification du certificat</td></tr><tr><td><b>Appliance vers switchs et WLC</b></td><td class=\"w\">SNMP v3 authPriv (SHA, AES)</td></tr><tr><td><b>RADIUS</b></td><td class=\"w\">Secrets longs et uniques par client</td></tr><tr><td><b>Appliance vers EM</b></td><td class=\"w\">Canal chiffré propre à la plateforme</td></tr><tr><td><b>Journaux vers SIEM</b></td><td class=\"w\">Syslog sur TLS</td></tr><tr><td><b>Sauvegardes</b></td><td class=\"w\">Chiffrées, hors site, restauration testée</td></tr></table></div><div class=\"step\"><h3>Réduire la surface d'attaque</h3><ul><li>Filtrer le VLAN FS-MGMT par ACL : seuls les flux utiles entrent et sortent (voir ci-dessous).</li><li>N'activer que les plugins et services nécessaires.</li><li>Garder l'appliance à jour : correctifs de la plateforme et du système, suivre les avis de sécurité du fournisseur.</li><li>Interface Response : trunk limité aux VLAN nécessaires.</li><li>Physique : rack verrouillé, ports USB et console surveillés, effacement du disque avant mise au rebut.</li></ul><div class=\"code\"><pre data-c=\"fsacl\"></pre></div></div><div class=\"step\"><h3>Journaliser et auditer</h3><ul><li>Journal d'audit de la Console vers le SIEM : qui a modifié quelle politique, quelle action a été lancée.</li><li>NTP identique sur toute la chaîne pour corréler les événements.</li><li>Alerte sur les connexions d'administration hors horaires et sur les échecs répétés.</li></ul></div><div class=\"step\"><h3>Confidentialité et RGPD</h3><table><tr><th>Principe</th><th>Mise en œuvre</th></tr><tr><td><b>Finalité et base légale</b></td><td class=\"w\">Sécurité du système d'information : intérêt légitime, documenté au registre des traitements</td></tr><tr><td><b>Minimisation</b></td><td class=\"w\">Ne collecter que ce que les politiques utilisent ; ne pas inspecter le contenu des échanges</td></tr><tr><td><b>Durée de conservation</b></td><td class=\"w\">Fixer une durée pour l'historique des connexions et des alertes, puis purger</td></tr><tr><td><b>Accès limité</b></td><td class=\"w\">Lecture des données nominatives réservée au SOC et à la sécurité</td></tr><tr><td><b>Information des personnes</b></td><td class=\"w\">Charte informatique, information du CSE et des salariés</td></tr><tr><td><b>Analyse d'impact</b></td><td class=\"w\">À mener si la surveillance est étendue (AIPD) : à valider avec le DPO</td></tr><tr><td><b>Sous-traitance</b></td><td class=\"w\">Support éditeur ou intégrateur : accès tracés, contrat avec clauses de confidentialité</td></tr></table><p>Ces points sont des bonnes pratiques, pas un avis juridique : validez-les avec votre DPO.</p></div>"}];
+const P0=[
+{k:"Vue d'ensemble",lead:"Ce que vous allez construire : un réseau d'entreprise complet, du siège jusqu'au cloud.",body:`
+<div class="step"><h3>Objectif</h3><p>Déployer <b>eyeSight 9.1.x</b> sur un réseau d'entreprise complet et voir, classer puis contrôler les équipements partout avec une seule Console : un siège avec son datacenter (appliances virtuelles sur vSphere), une usine industrielle (OT et IoT, avec eyeInspect), une agence en SD-WAN, des nomades en VPN et des machines dans Azure.</p></div>
+<div class="step"><h3>Les sites de ce lab</h3>
+<table><tr><th>Site</th><th>Ce qu'on y trouve</th><th>Comment Forescout le voit</th><th>Phases</th></tr>
+<tr><td>Siège + datacenter</td><td class="w">Firewalls, core, distribution, accès, Wi-Fi, serveurs, vSphere</td><td class="w">Copie SPAN sur les distributions, SNMP v3, relais DHCP</td><td>2 à 9</td></tr>
+<tr><td>Usine</td><td class="w">Automates, HMI, switchs industriels en anneau, caméras, IDMZ</td><td class="w">Capteur passif eyeInspect et appliance eyeSight, reliés au siège</td><td>10</td></tr>
+<tr><td>Agence</td><td class="w">FortiGate SD-WAN, un switch, Wi-Fi FlexConnect</td><td class="w">Appliance locale gérée par l'Enterprise Manager du siège</td><td>11</td></tr>
+<tr><td>Nomades</td><td class="w">Postes gérés et non gérés en VPN</td><td class="w">API du FortiGate et agent SecureConnector (pas de SPAN)</td><td>12</td></tr>
+<tr><td>Azure</td><td class="w">Machines virtuelles, VNets, FortiGate-VM</td><td class="w">API Azure en lecture seule (pas de SPAN)</td><td>13</td></tr></table></div>
+<div class="step"><h3>Les rôles dans le réseau</h3>
+<table><tr><th>Niveau</th><th>Équipements</th><th>Rôle pour Forescout</th></tr>
+<tr><td>Firewalls</td><td class="w">fw-par-01/02 (HA), routage eBGP WAN</td><td class="w">Contrôle des flux entre zones : l'appliance doit joindre AD, DNS, NTP, SMTP, Internet (licence)</td></tr>
+<tr><td>Core</td><td class="w">core-par-01/02, OSPF</td><td class="w">Route entre les VLAN, SNMP, ACL de la zone FS-MGMT</td></tr>
+<tr><td>Distribution</td><td class="w">dist-par-01/02</td><td class="w"><b>Point d'écoute principal</b> : session SPAN vers l'appliance, relais DHCP</td></tr>
+<tr><td>Accès</td><td class="w">sw-par-acc-01 à 03</td><td class="w">Source de vérité des ports : SNMP v3, LLDP, notifications de MAC ; actions de VLAN</td></tr>
+<tr><td>Wi-Fi</td><td class="w">wlc-par-01/02 (9800), APs</td><td class="w">Inventaire des clients Wi-Fi, CoA</td></tr></table></div>
+<div class="step"><h3>Interfaces de chaque appliance</h3>
+<table><tr><th>Interface</th><th>Rôle</th><th>Port group vDS</th></tr>
+<tr><td>eth0</td><td class="w">Gestion : Console, Enterprise Manager, SNMP, services. IP : 10.10.100.21 (appliance 1), 10.10.100.22 (appliance 2)</td><td>dvPG-FS-MGMT (VLAN 100)</td></tr>
+<tr><td>eth1</td><td class="w">Monitor : reçoit la copie du trafic, sans IP</td><td>dvPG-FS-MON (trunk, promiscuous)</td></tr>
+<tr><td>eth2</td><td class="w">Response : envoie les paquets d'action</td><td>dvPG-FS-RESP (trunk)</td></tr></table></div>
+<div class="step"><h3>Comment utiliser cette page</h3><p>Chaque phase éclaire sur le schéma les équipements concernés, et la vue zoome toute seule sur eux. Les points marqués <span class="tag">à valider</span> sont à confirmer dans le guide de votre version avant la production. Réseau d'exemple : client fictif Valdorane.</p></div>`},
+
+{k:"Prérequis",lead:"Tout ce qu'il faut avoir avant de toucher à un équipement.",body:`
+<div class="step chk"><h3>À réunir</h3>
+<label><input type="checkbox"><span>ISO ou OVA des appliances et de l'Enterprise Manager, licences (portail de support Forescout)</span></label>
+<label><input type="checkbox"><span>Accès d'administration : vCenter, core, distributions, accès, contrôleurs Wi-Fi, firewalls, serveurs AD / DNS / DHCP</span></label>
+<label><input type="checkbox"><span>Plan d'adressage : gestion 10.10.100.0/24 (passerelle .1), VLAN utilisateurs 10 / 20 / 40 / 50 / 60</span></label>
+<label><input type="checkbox"><span>Fenêtre de changement pour les switchs (la session SPAN et SNMP sont sans impact, mais validez avec l'exploitation)</span></label>
+<label><input type="checkbox"><span>Flux ouverts sur les firewalls (voir la phase Firewalls et routage)</span></label>
+<label><input type="checkbox"><span>Comptes : SNMP v3 (lecture, écriture limitée), annuaire en lecture, CLI en secours</span></label>
+<label><input type="checkbox"><span>Dimensionnement validé avec le Sizing Guide : nombre d'hôtes par appliance, CPU / RAM réservés</span></label></div>
+<div class="step"><h3>Où trouver les guides</h3><p>Installation Guide, Admin Guide, Upgrade Guide et Sizing Guide 9.1.x sur docs.forescout.com (PDF dans « PDF Downloads and Past Versions »). Les ISO se téléchargent depuis le portail de support avec un compte client ou partenaire.</p></div>`},
+
+{k:"Où placer les sondes",lead:"La décision la plus importante : par où le trafic arrive aux appliances.",body:`
+<div class="step"><h3>Le principe</h3><p>Dans un réseau à trois niveaux, on ne copie pas le trafic de chaque switch d'accès : ce serait des dizaines de sessions. On écoute au niveau de la <b>distribution</b>, où passent tous les VLAN. Les switchs d'accès restent la source de vérité pour savoir <b>quel port</b> porte quel équipement, via SNMP.</p></div>
+<div class="step"><h3>Ce que voit chaque option</h3>
+<table><tr><th>Option</th><th>Avantage</th><th>Limite</th></tr>
+<tr><td>SPAN sur la distribution (retenu)</td><td class="w">Voit tout le trafic des VLAN de la distribution, peu de sessions</td><td class="w">Ne voit pas le trafic purement local à un switch d'accès entre deux ports du même VLAN</td></tr>
+<tr><td>SPAN sur le core</td><td class="w">Un seul point par site</td><td class="w">Dépend du design : le trafic inter-VLAN seulement, charge élevée</td></tr>
+<tr><td>Un SPAN par switch d'accès</td><td class="w">Visibilité maximale</td><td class="w">Beaucoup de ports et de sessions, difficile à maintenir</td></tr>
+<tr><td>SNMP + relais DHCP seuls</td><td class="w">Aucun SPAN</td><td class="w">Visibilité réduite : à utiliser en complément, pas à la place</td></tr></table></div>
+<div class="step"><h3>Notre choix pour le lab</h3><ul><li>Une appliance par distribution : fs-ca-par-01 écoute dist-par-01, fs-ca-par-02 écoute dist-par-02.</li><li>SNMP v3 sur <b>tous</b> les switchs (core, distribution, accès) et sur les contrôleurs Wi-Fi.</li><li>Relais DHCP des SVI vers les deux appliances.</li><li>Les APs et les clients Wi-Fi sont vus à la sortie du contrôleur (commutation centrale), donc sur les distributions.</li></ul>
+<p>La répartition réelle dépend de votre architecture (collapsed core, VXLAN, etc.) : validez-la avec le guide de conception <span class="tag">à valider</span>.</p></div>
+<div class="step"><h3>Pourquoi deux appliances au siège</h3><ul><li>Chaque appliance écoute une distribution (dist-par-01 ou dist-par-02).</li><li>Si un hôte ESXi tombe, l'autre voit encore la moitié du trafic et l'Enterprise Manager reste joignable.</li><li>Chaque VM reste sur son hôte (pas de vMotion) : c'est lui qui porte la carte réseau reliée au SPAN.</li><li>Haute disponibilité et cluster : voir le guide Resiliency.</li></ul></div>`},
+
+{k:"Core, distribution, accès",lead:"Configurer les trois niveaux de switchs.",body:`
+<div class="step"><h3>1. Distribution : session SPAN et ports de l'hôte</h3><p>Sur dist-par-01 (puis dist-par-02 avec ses propres ports). Ne branchez rien d'autre sur le port de SPAN.</p>
+<div class="code"><pre data-c="span"></pre></div>
+<div class="code"><pre data-c="mgmt"></pre></div>
+<p>Vérifiez que votre modèle accepte <code>encapsulation dot1q</code> sur la destination <span class="tag">à valider</span>.</p></div>
+<div class="step"><h3>2. Relais DHCP sur les SVI</h3><p>Là où les SVI sont portées (distribution ou core), ajoutez les deux appliances comme relais supplémentaires.</p><div class="code"><pre data-c="dhcp"></pre></div></div>
+<div class="step"><h3>3. SNMP v3 sur tous les niveaux</h3><p>Même configuration sur core, distribution et accès. Remplacez les secrets par les vôtres ; ne les écrivez jamais dans un document partagé.</p><div class="code"><pre data-c="snmp"></pre></div></div>
+<div class="step"><h3>4. Routage : l'appliance doit être joignable</h3><p>Le sous-réseau de gestion 10.10.100.0/24 doit être annoncé en OSPF et accessible depuis chaque switch.</p><div class="code"><pre data-c="ospf"></pre></div></div>`},
+
+{k:"Contrôleurs Wi-Fi",lead:"Intégrer les WLC 9800 : inventaire des clients et actions.",body:`
+<div class="step"><h3>Ce que fait Forescout avec le Wi-Fi</h3><ul><li>Récupère la liste des clients (MAC, SSID, AP, VLAN) auprès du contrôleur, par SNMP.</li><li>Applique des actions via CoA RADIUS : déconnexion ou ré-authentification.</li><li>Vérifie le mode de commutation : en commutation <b>centrale</b>, le trafic passe par le contrôleur puis par la distribution (donc visible par le SPAN). En commutation <b>locale</b>, le trafic reste sur l'accès.</li></ul></div>
+<div class="step"><h3>Configuration du WLC</h3><div class="code"><pre data-c="wlc"></pre></div></div>
+<div class="step"><h3>Points d'attention</h3><ul><li>Séparez bien les VLAN Corp (20) et Invités (60) : ce sont deux politiques différentes.</li><li>Pour une paire en HA, indiquez l'adresse de gestion virtuelle.</li><li>Les modules et plugins exacts dépendent de la version : voir le guide du Wireless Plugin <span class="tag">à valider</span>.</li></ul></div>`},
+
+{k:"Firewalls et routage",lead:"Ouvrir les flux nécessaires, et vérifier que le routage laisse passer la gestion.",body:`
+<div class="step"><h3>Flux à autoriser</h3>
+<table><tr><th>Source</th><th>Destination</th><th>Port</th><th>Usage</th></tr>
+<tr><td>Appliances</td><td>dc-par-01/02</td><td>TCP 636, UDP/TCP 53</td><td>LDAPS (annuaire), DNS</td></tr>
+<tr><td>Appliances</td><td>ntp-par-01</td><td>UDP 123</td><td>Heure</td></tr>
+<tr><td>Appliances</td><td>smtp-par-01</td><td>TCP 25</td><td>Alertes e-mail</td></tr>
+<tr><td>Appliances</td><td>Switchs, WLC</td><td>UDP 161, TCP 22</td><td>SNMP v3, CLI</td></tr>
+<tr><td>Switchs, WLC</td><td>Appliances</td><td>UDP 162</td><td>Traps SNMP</td></tr>
+<tr><td>Switchs (SVI)</td><td>Appliances</td><td>UDP 67</td><td>Relais DHCP</td></tr>
+<tr><td>Appliances</td><td>Switchs, WLC</td><td>UDP 3799</td><td>CoA RADIUS</td></tr>
+<tr><td>Appliances</td><td>Enterprise Manager</td><td>TCP 2200 <span class="tag">à valider</span></td><td>Canal appliance / EM</td></tr>
+<tr><td>adm-par-01</td><td>Enterprise Manager</td><td>TCP 13000, 443</td><td>Console</td></tr>
+<tr><td>Appliances</td><td>Internet</td><td>TCP 443</td><td>Licence, mises à jour (ou via proxy)</td></tr></table>
+<p>Validez cette liste avec les exigences de ports de votre version <span class="tag">à valider</span>.</p></div>
+<div class="step"><h3>Exemple de règle FortiGate</h3><div class="code"><pre data-c="fw"></pre></div></div>
+<div class="step"><h3>Routage</h3><ul><li>OSPF entre core, distributions et firewalls : voir la configuration du core dans la phase précédente.</li><li>L'agence et l'usine se connectent par l'overlay SD-WAN : leurs appliances parlent à l'Enterprise Manager du siège (phases 10 et 11). Les nomades arrivent par le VPN (phase 12), Azure par un tunnel IPsec et par l'API (phase 13).</li><li>Zone de gestion FS-MGMT : seule la route vers les services et les switchs est utile ; pas d'accès depuis les VLAN utilisateurs.</li></ul></div>`},
+
+{k:"vSphere et vDS",lead:"Deux hôtes dédiés, un switch distribué, trois port groups.",body:`
+<div class="step"><h3>Le vDS dvs-par-fs-01</h3><p>Un seul vDS avec deux hôtes membres : esx-par-fs-01 et esx-par-fs-02. Chaque hôte a sa carte vmnic4 reliée au port SPAN de « sa » distribution, et sa carte vmnic5 pour la Response.</p>
+<table><tr><th>Port group</th><th>VLAN</th><th>Promiscuous</th><th>Forged transmits</th><th>MAC changes</th><th>Uplink actif</th></tr>
+<tr><td>dvPG-FS-MGMT</td><td>100</td><td>Reject</td><td>Reject</td><td>Reject</td><td>vmnic0 (vmnic1 en secours)</td></tr>
+<tr><td>dvPG-FS-MON</td><td>trunk 0-4094</td><td>Accept</td><td>Accept</td><td>Accept</td><td>vmnic4 seul</td></tr>
+<tr><td>dvPG-FS-RESP</td><td>trunk 10-60</td><td>Accept</td><td>Accept</td><td>Accept</td><td>vmnic5 seul</td></tr></table>
+<p>Réglages de sécurité à confirmer avec le guide de votre version <span class="tag">à valider</span>.</p></div>
+<div class="step"><h3>Règles pour les hôtes et les VM</h3><ul><li>Pas de vMotion ni de DRS pour les appliances : chaque VM reste sur l'hôte qui porte sa carte SPAN.</li><li>Réservation de 100 % du CPU et de la RAM, disque en provisionnement épais (eager-zeroed).</li><li>Les cartes vmnic4 et vmnic5 ne transportent que la copie du trafic et la Response.</li><li>L'Enterprise Manager (fs-em-par-01) peut vivre sur un cluster de gestion, sans carte SPAN.</li></ul>
+<div class="code"><pre data-c="ntp"></pre></div></div>`},
+
+{k:"Déploiement et configuration",lead:"Installer les appliances, l'Enterprise Manager et la Console.",body:`
+<div class="step"><h3>1. Créer les VM</h3><ul><li>Noms : fs-ca-par-01 sur esx-par-fs-01, fs-ca-par-02 sur esx-par-fs-02, fs-em-par-01 sur le cluster de gestion.</li><li>Trois cartes pour chaque appliance, dans l'ordre : eth0 sur dvPG-FS-MGMT, eth1 sur dvPG-FS-MON, eth2 sur dvPG-FS-RESP.</li><li>Type de carte : celui du guide de votre version <span class="tag">à valider</span>.</li><li>Dimensionnement : voir le Sizing Guide.</li></ul></div>
+<div class="step"><h3>2. Assistant initial (console de chaque VM)</h3><p>Renseignez : mot de passe administrateur, nom d'hôte, IP de gestion et passerelle (10.10.100.21 puis .22, passerelle 10.10.100.1), DNS (10.10.30.10), NTP (10.10.30.12), relais mail (10.10.30.25), interfaces Monitor et Response, et VLAN protégés.</p></div>
+<div class="step"><h3>3. Enterprise Manager et Console</h3><p>Installez l'Enterprise Manager (10.10.100.10), puis la Console sur adm-par-01 (10.10.99.50). Connectez-vous à l'Enterprise Manager et ajoutez les deux appliances. Détails dans l'Installation Guide 9.1.x <span class="tag">à valider</span>.</p></div>
+<div class="step"><h3>4. Plugins à activer</h3><p>Switch (SNMP v3), Wireless (contrôleurs), User Directory (AD), DHCP Classifier. Ajoutez ensuite les switchs et les contrôleurs, puis vérifiez que chaque équipement répond.</p></div>`},
+
+{k:"Découverte et classification",lead:"Dire à Forescout quels réseaux observer, puis laisser faire en observation.",body:`
+<div class="step"><h3>Segments à surveiller</h3>
+<table><tr><th>VLAN</th><th>Nom</th><th>Sous-réseau</th><th>Appliance</th><th>Rôle</th></tr>
+<tr><td>10</td><td>Postes filaires</td><td>10.10.10.0/23</td><td>fs-ca-par-01</td><td>Monitor + Response</td></tr>
+<tr><td>20</td><td>Wi-Fi corporate</td><td>10.10.20.0/23</td><td>fs-ca-par-02</td><td>Monitor + Response</td></tr>
+<tr><td>30</td><td>Serveurs</td><td>10.10.30.0/24</td><td>fs-ca-par-01</td><td>Monitor seul</td></tr>
+<tr><td>40</td><td>VoIP</td><td>10.10.40.0/24</td><td>fs-ca-par-01</td><td>Monitor seul</td></tr>
+<tr><td>50</td><td>Imprimantes / IoT</td><td>10.10.50.0/24</td><td>fs-ca-par-02</td><td>Monitor seul</td></tr>
+<tr><td>60</td><td>Invités Wi-Fi</td><td>172.16.60.0/24</td><td>fs-ca-par-02</td><td>Monitor + Response (redirection)</td></tr></table>
+<p>La répartition est un exemple : chaque VLAN doit être attribué à une appliance dans les paramètres des canaux de l'Enterprise Manager.</p></div>
+<div class="step"><h3>Ordre conseillé</h3><ul><li>Étape 1 : observation seule, plusieurs jours, sans aucune action de blocage.</li><li>Étape 2 : politiques de classification (type d'équipement, système, fonction).</li><li>Étape 3 : politiques de conformité en simulation, puis activation progressive, d'abord sur un étage pilote.</li></ul></div>
+<div class="note">Serveurs, firewalls, contrôleurs et switchs ne reçoivent aucune action automatique au départ. Excluez-les des politiques avant de les activer.</div>`},
+
+{k:"Vérifications",lead:"Contrôler chaque maillon, du switch jusqu'à la Console.",body:`
+<div class="step chk"><h3>Sur les switchs</h3>
+<label><input type="checkbox"><span><code>show monitor session 1</code> sur chaque distribution : sources et destination corrects</span></label>
+<label><input type="checkbox"><span><code>show interfaces</code> du port de SPAN : le compteur de sortie augmente</span></label>
+<label><input type="checkbox"><span><code>show snmp user</code> et un test SNMP v3 depuis chaque appliance vers core, distribution, accès</span></label>
+<label><input type="checkbox"><span>Le sous-réseau 10.10.100.0/24 est dans la table de routage de chaque switch</span></label></div>
+<div class="step chk"><h3>Sur le Wi-Fi et les firewalls</h3>
+<label><input type="checkbox"><span>Le contrôleur répond en SNMP v3, la liste des clients remonte</span></label>
+<label><input type="checkbox"><span>Les journaux du firewall montrent les flux acceptés de FS-APPLIANCES vers les services</span></label></div>
+<div class="step chk"><h3>Sur vSphere</h3>
+<label><input type="checkbox"><span>dvPG-FS-MON : promiscuous = Accept, uplink actif = vmnic4 seul, sur les deux hôtes</span></label>
+<label><input type="checkbox"><span>Chaque VM est épinglée à son hôte, sans DRS ni vMotion</span></label></div>
+<div class="step chk"><h3>Dans la Console</h3>
+<label><input type="checkbox"><span>Les deux appliances apparaissent « connectées » à l'Enterprise Manager</span></label>
+<label><input type="checkbox"><span>Le nombre d'hôtes découverts augmente, filaires et Wi-Fi</span></label>
+<label><input type="checkbox"><span>Un poste de test apparaît avec IP, MAC, nom, type, switch et port</span></label></div>
+<div class="step"><h3>Si rien n'arrive sur eth1</h3><ul><li>Vérifier la session SPAN sur la bonne distribution, puis l'état du port de destination.</li><li>Vérifier que vmnic4 est bien l'uplink du port group Monitor, sur le bon hôte.</li><li>Vérifier promiscuous = Accept sur dvPG-FS-MON.</li></ul></div>`},
+
+{k:"Usine OT / IoT",lead:"Un site industriel s'écoute en passif : eyeInspect observe, eyeSight reçoit le résultat. Rien n'est envoyé aux automates.",body:`
+<div class="step"><h3>1. Le modèle de Purdue, en bref</h3>
+<table><tr><th>Niveau</th><th>Ce qu'on y trouve</th><th>Rôle de Forescout</th></tr>
+<tr><td>0 - 1</td><td class="w">Capteurs, actionneurs, automates (PLC)</td><td class="w">eyeInspect en écoute passive. Aucune action automatique.</td></tr>
+<tr><td>2</td><td class="w">Supervision : HMI, clients SCADA</td><td class="w">eyeInspect ; eyeSight seulement après accord de l'équipe OT</td></tr>
+<tr><td>3</td><td class="w">Serveurs de site : historian, MES, SCADA</td><td class="w">eyeInspect ; eyeSight sur les serveurs Windows si l'OT l'accepte</td></tr>
+<tr><td>3.5 (IDMZ)</td><td class="w">Zone entre IT et OT : serveur de rebond, proxy de patch, réplique de l'historian</td><td class="w">Seul passage entre les deux mondes, filtré par le firewall</td></tr>
+<tr><td>4 - 5</td><td class="w">IT de l'entreprise (siège, datacenter)</td><td class="w">Enterprise Manager, Command Center, Console</td></tr></table>
+<div class="note">Règle d'or : on n'envoie aucun paquet actif vers un automate sans l'accord écrit de l'équipe OT. Un scan classique peut perturber un équipement ancien.</div></div>
+<div class="step"><h3>2. Deux produits, une seule vue</h3>
+<table><tr><th>Composant</th><th>Où</th><th>Rôle</th></tr>
+<tr><td>Capteur passif eyeInspect</td><td class="w">Usine (ics-ind-01)</td><td class="w">Écoute les copies de trafic, comprend les protocoles industriels, construit l'inventaire</td></tr>
+<tr><td>Command Center</td><td class="w">Datacenter (cc-par-01)</td><td class="w">Reçoit les capteurs, présente les assets et les alertes</td></tr>
+<tr><td>Passive Sensor Plugin + Operational Technology Plugin</td><td class="w">eyeSight</td><td class="w">Échange bidirectionnel avec eyeInspect : l'automate apparaît dans la Console avec ses propriétés OT</td></tr>
+<tr><td>Appliance eyeSight de l'usine</td><td class="w">Usine (fs-ca-ind-01)</td><td class="w">Voit la partie IT et IoT : caméras, badges, imprimantes, postes</td></tr></table>
+<p>Les versions doivent correspondre. Exemple de la matrice publiée : eyeSight 9.1.6 avec Operational Technology Plugin 3.2.1, Passive Sensor Plugin 7.0.1 et Command Center 5.11. Vérifiez la ligne de votre version <span class="tag">à valider</span>.</p></div>
+<div class="step"><h3>3. Où brancher le capteur</h3><p>Le trafic d'une cellule reste local à son anneau : il ne monte pas toujours jusqu'au core. On le copie donc en RSPAN sur l'anneau, puis on le sort du core vers le capteur. Un TAP réseau est la variante propre si le switch industriel n'a pas assez de sessions de copie.</p>
+<div class="code"><pre data-c="otspan"></pre></div></div>
+<div class="step"><h3>4. Installer et relier</h3><ul><li>Command Center cc-par-01 (VM, 10.10.100.30) au datacenter. Le capteur ics-ind-01 sur un serveur ou une VM à deux interfaces : gestion (10.20.100.20) et monitor (sans IP).</li><li>Enregistrer le capteur dans le Command Center, puis installer les plugins Passive Sensor et Operational Technology dans eyeSight.</li><li>Les domaines de réutilisation d'IP (IP Reuse Domains) définis dans eyeSight doivent correspondre à ceux du Command Center : indispensable quand l'usine réutilise des plages du siège.</li><li>Appliance fs-ca-ind-01 sur les VLAN IT et IoT seulement, jamais sur les VLAN de cellule.</li></ul></div>
+<div class="step"><h3>5. Flux à ouvrir</h3>
+<table><tr><th>Source</th><th>Destination</th><th>Port</th><th>Usage</th></tr>
+<tr><td>ics-ind-01</td><td>cc-par-01</td><td class="w">voir le guide d'installation eyeInspect <span class="tag">à valider</span></td><td>Événements et inventaire</td></tr>
+<tr><td>cc-par-01</td><td>ics-ind-01</td><td>TCP 22</td><td>Administration du capteur (SSH)</td></tr>
+<tr><td>Enterprise Manager</td><td>cc-par-01</td><td class="w">selon le plugin OT <span class="tag">à valider</span></td><td>Échange eyeSight et eyeInspect</td></tr>
+<tr><td>fs-ca-ind-01</td><td>fs-em-par-01</td><td>TCP 2200 <span class="tag">à valider</span></td><td>Canal appliance / EM, par l'overlay</td></tr>
+<tr><td>Zone IT</td><td>Zone OT</td><td>aucun direct</td><td>Tout passe par l'IDMZ (serveur de rebond)</td></tr>
+<tr><td>Zone OT</td><td>Internet</td><td>aucun</td><td>Pas de sortie directe depuis l'OT</td></tr></table></div>
+<div class="step chk"><h3>6. Vérifications</h3>
+<label><input type="checkbox"><span>La session RSPAN montre les VLAN de cellule, le port du capteur voit passer du trafic</span></label>
+<label><input type="checkbox"><span>Le capteur apparaît « connecté » dans le Command Center, les assets augmentent</span></label>
+<label><input type="checkbox"><span>L'automate de test est identifié (constructeur, modèle, rôle)</span></label>
+<label><input type="checkbox"><span>Il apparaît dans la Console eyeSight avec ses propriétés OT</span></label>
+<label><input type="checkbox"><span>Aucune politique d'action n'est active sur les niveaux 0 à 2</span></label></div>`},
+
+{k:"Agence SD-WAN",lead:"Peu d'équipements, un lien WAN fragile : l'appliance est locale, et sa gestion doit survivre à une bascule de lien.",body:`
+<div class="step"><h3>1. Ce que contient l'agence</h3>
+<table><tr><th>Équipement</th><th>Rôle</th><th>Pour Forescout</th></tr>
+<tr><td>fw-lyo-01 (FortiGate 60F)</td><td class="w">Routeur SD-WAN, firewall, serveur DHCP</td><td class="w">Porte l'overlay vers le siège ; règle SD-WAN dédiée à la gestion</td></tr>
+<tr><td>sw-lyo-01</td><td class="w">Switch d'accès unique</td><td class="w">Copie SPAN et SNMP v3</td></tr>
+<tr><td>AP FlexConnect</td><td class="w">Wi-Fi géré par wlc-par-01</td><td class="w">Commutation locale : le trafic sort sur le switch de l'agence</td></tr>
+<tr><td>fs-ca-lyo-01</td><td class="w">Appliance (petit modèle ou VM)</td><td class="w">Écoute locale, pilotée par l'Enterprise Manager du siège</td></tr></table></div>
+<div class="step"><h3>2. Deux façons de voir l'agence</h3>
+<table><tr><th>Option</th><th>Avantage</th><th>Limite</th></tr>
+<tr><td>Appliance locale (retenu)</td><td class="w">Visibilité complète, SPAN local, continue de voir si le WAN tombe</td><td class="w">Un équipement de plus à exploiter</td></tr>
+<tr><td>Sans appliance : relais DHCP et SNMP depuis le siège</td><td class="w">Aucun matériel</td><td class="w">Visibilité réduite, dépend du WAN, peu d'actions locales</td></tr></table>
+<p>Le dimensionnement d'une petite appliance se vérifie dans le Sizing Guide <span class="tag">à valider</span>.</p></div>
+<div class="step"><h3>3. Ce qu'il faut savoir du SD-WAN</h3><ul><li>Deux liens physiques : fibre et 4G. Deux tunnels IPsec vers le hub (fw-par-01 / 02) forment l'overlay.</li><li>Une sonde de qualité (health-check) mesure latence, gigue et perte sur chaque tunnel.</li><li>Une règle SD-WAN dédiée à la gestion de Forescout choisit le meilleur tunnel, et bascule seule en cas de panne.</li><li>Forescout n'a rien à configurer pour cela : il voit simplement l'Enterprise Manager joignable.</li></ul></div>
+<div class="step"><h3>4. Le Wi-Fi de l'agence</h3><p>Les points d'accès sont en mode FlexConnect : le contrôleur du siège les gère, mais le trafic des clients ne remonte pas au siège. Il sort sur sw-lyo-01, donc la session SPAN locale est indispensable. L'appliance locale interroge le contrôleur par l'overlay pour l'inventaire des clients et la CoA <span class="tag">à valider</span>.</p></div>
+<div class="step"><h3>5. Configuration</h3><div class="code"><pre data-c="lyospan"></pre></div><div class="code"><pre data-c="sdwan"></pre></div><div class="code"><pre data-c="fwbranch"></pre></div></div>
+<div class="step chk"><h3>6. Vérifications</h3>
+<label><input type="checkbox"><span>Les deux tunnels sont actifs, la sonde HC-PAR mesure les deux liens</span></label>
+<label><input type="checkbox"><span>fs-ca-lyo-01 apparaît « connectée » dans l'Enterprise Manager</span></label>
+<label><input type="checkbox"><span>Un poste de test branché à l'agence est vu avec son switch et son port</span></label>
+<label><input type="checkbox"><span>Couper la fibre : la règle FS-MGMT bascule sur la 4G, l'appliance reste connectée</span></label>
+<label><input type="checkbox"><span>Le trafic de gestion ne dépasse pas la bande passante prévue sur la 4G</span></label></div>`},
+
+{k:"Clients VPN",lead:"Les nomades n'entrent pas par une distribution : il faut une autre source de visibilité.",body:`
+<div class="step"><h3>1. Le problème</h3><p>Un télétravailleur se connecte au FortiGate du siège, qui le route directement vers le core. Aucune distribution ne voit son trafic : la copie SPAN est donc inutile pour lui.</p><div class="note">Pour voir les nomades, on interroge le concentrateur VPN, et on ajoute un agent sur les postes qu'on veut évaluer.</div></div>
+<div class="step"><h3>2. Les options</h3>
+<table><tr><th>Option</th><th>Ce qu'elle apporte</th><th>À savoir</th></tr>
+<tr><td>Application Connect pour Fortinet VPN</td><td class="w">Sessions VPN, utilisateurs, propriétés ; actions de contrôle</td><td class="w">Application de la Marketplace Forescout publiée par la communauté : vérifiez son niveau de support <span class="tag">à valider</span></td></tr>
+<tr><td>Plugin VPN Concentrator</td><td class="w">Suit les utilisateurs VPN et peut les déconnecter</td><td class="w">Ne gère que les concentrateurs listés dans son guide : contrôlez la présence de votre modèle <span class="tag">à valider</span></td></tr>
+<tr><td>SecureConnector</td><td class="w">Agent léger : posture et conformité du poste</td><td class="w">Doit joindre l'appliance à travers le tunnel VPN</td></tr>
+<tr><td>SPAN du pool VPN</td><td class="w">Copie du trafic si le pool repasse par un switch</td><td class="w">Pas notre cas : le FortiGate route directement vers le core</td></tr></table></div>
+<div class="step"><h3>3. Configuration du FortiGate</h3><div class="code"><pre data-c="vpn"></pre></div>
+<p>Le pool 10.10.200.0/24 doit être annoncé au core (OSPF) pour que les retours arrivent. Il ne doit jamais atteindre le sous-réseau de gestion 10.10.100.0/24.</p></div>
+<div class="step"><h3>4. Politiques Forescout</h3><ul><li>Poste géré : détecté par la session VPN et l'agent, groupe « Postes nomades gérés ».</li><li>Poste non géré : groupe des appareils non gérés connectés par VPN (Unmanaged Devices Connecting Through VPN dans la documentation Forescout).</li><li>Actions possibles : demander SecureConnector, limiter l'accès, déconnecter la session. Commencez en observation seule.</li></ul></div>
+<div class="step chk"><h3>5. Vérifications</h3>
+<label><input type="checkbox"><span>Une session VPN de test apparaît dans Forescout avec utilisateur et adresse du pool</span></label>
+<label><input type="checkbox"><span>Le poste géré porte l'agent et se classe dans le bon groupe</span></label>
+<label><input type="checkbox"><span>Un poste personnel est classé « non géré » et reste limité</span></label>
+<label><input type="checkbox"><span>La règle FortiGate bloque bien le pool vers les appliances</span></label>
+<label><input type="checkbox"><span>L'action de déconnexion fonctionne sur une session de test</span></label></div>`},
+
+{k:"Présence Azure",lead:"Dans le cloud, pas de SPAN : Forescout lit l'API Azure et rattache les machines à l'inventaire.",body:`
+<div class="step"><h3>1. Ce que Forescout récupère</h3><p>L'intégration Microsoft Azure donne une vue des machines virtuelles, des VNets et de leurs routes, des tags et des abonnements. On peut ensuite appliquer des politiques et des contrôles de conformité à ces charges de travail.</p></div>
+<div class="step"><h3>2. Deux chemins différents</h3>
+<table><tr><th>Chemin</th><th>Sert à</th><th>Port ou protocole</th></tr>
+<tr><td>Tunnel IPsec site à site fw-par vers fgt-az-01 (ou passerelle VPN Azure), avec BGP</td><td class="w">Le trafic applicatif entre le siège et Azure</td><td>IKE 500 / 4500, ESP</td></tr>
+<tr><td>Appels d'API depuis l'Enterprise Manager vers Internet</td><td class="w">La découverte Forescout, sans passer par le tunnel</td><td>TCP 443 vers login.microsoftonline.com et management.azure.com</td></tr></table></div>
+<div class="step"><h3>3. Créer l'application en lecture seule</h3><div class="code"><pre data-c="az"></pre></div>
+<p>Le rôle Reader suffit pour découvrir. Pour des actions sur les machines (démarrer, arrêter), il faut un rôle plus large : décidez-le avec l'équipe cloud <span class="tag">à valider</span>.</p></div>
+<div class="step"><h3>4. Dans Forescout</h3><ul><li>Installer l'intégration Microsoft Azure (Marketplace Forescout), sur l'Enterprise Manager.</li><li>Saisir l'identifiant du locataire, l'identifiant d'application et le secret.</li><li>Choisir les abonnements à surveiller, puis lancer une découverte.</li><li>Écrire des politiques sur les tags : propriétaire, environnement, criticité.</li></ul></div>
+<div class="step"><h3>5. Limites à connaître</h3><ul><li>Aucune copie de trafic : les machines ne sont pas classées par leur comportement réseau.</li><li>La conformité interne d'une machine demande un agent ou une autre méthode <span class="tag">à valider</span>.</li><li>Les politiques de blocage passent par les outils Azure (NSG, groupes), pas par une appliance.</li></ul></div>
+<div class="step chk"><h3>6. Vérifications</h3>
+<label><input type="checkbox"><span>L'appel de jeton réussit depuis l'Enterprise Manager (règle de sortie 443 correcte)</span></label>
+<label><input type="checkbox"><span>Les machines de test apparaissent comme hôtes cloud, avec leurs tags</span></label>
+<label><input type="checkbox"><span>Une machine sans tag « owner » est bien signalée</span></label>
+<label><input type="checkbox"><span>Le secret du principal de service a une échéance notée et un propriétaire</span></label></div>`},
+
+{k:"802.1X et RADIUS",lead:"Le contrôle d'accès proprement dit : chaque port et chaque SSID demande une preuve d'identité, et l'appliance décide du VLAN.",body:`
+<div class="step"><h3>1. Trois façons de laisser entrer un équipement</h3>
+<table><tr><th>Méthode</th><th>Pour qui</th><th>Comment ça marche</th></tr>
+<tr><td>802.1X</td><td class="w">Postes et téléphones avec un supplicant</td><td class="w">Identité par mot de passe (PEAP) ou certificat (EAP-TLS), échangée en EAP avec l'appliance</td></tr>
+<tr><td>MAB</td><td class="w">Imprimantes, caméras, IoT sans supplicant</td><td class="w">L'adresse MAC sert d'identité ; l'appliance décide d'après ce qu'elle sait de l'équipement</td></tr>
+<tr><td>Portail captif</td><td class="w">Invités Wi-Fi (VLAN 60)</td><td class="w">Redirection vers une page d'inscription, gérée par l'appliance</td></tr></table>
+<div class="note">Le switch ou le contrôleur est le client RADIUS : il relaie. Seule l'appliance décide. Elle agit sur le réseau en renvoyant un VLAN (Access-Accept) et, plus tard, une CoA.</div></div>
+<div class="step"><h3>2. Côté Forescout</h3><ul><li>Activer le plugin RADIUS : l'appliance devient serveur RADIUS (authentification UDP 1812, comptabilité 1813).</li><li>Déclarer chaque switch et chaque contrôleur comme client RADIUS, avec son adresse et un secret propre.</li><li>Choisir les méthodes EAP et la source d'identité (annuaire). Avec EAP-TLS, un certificat serveur de confiance pour tous les postes est indispensable.</li><li>Écrire les politiques : quel groupe reçoit quel VLAN, quel équipement part en MAB, quoi envoyer en quarantaine.</li><li>CoA vers les switchs et le contrôleur : UDP 3799.</li></ul>
+<p>Noms de menus, modes de jonction à l'annuaire et options exactes : guide du module Authentication de votre version <span class="tag">à valider</span>.</p></div>
+<div class="step"><h3>3. Switchs d'accès</h3><div class="code"><pre data-c="dot1x"></pre></div><div class="code"><pre data-c="coa"></pre></div></div>
+<div class="step"><h3>4. Contrôleur Wi-Fi</h3><div class="code"><pre data-c="wlan"></pre></div></div>
+<div class="step"><h3>5. Déployer sans couper personne</h3>
+<table><tr><th>Étape</th><th>Mode du port</th><th>Ce qu'on fait</th></tr>
+<tr><td>1. Observation</td><td class="w">Ouvert (authentication open)</td><td class="w">On envoie les requêtes RADIUS, on lit les résultats, personne n'est bloqué</td></tr>
+<tr><td>2. Corriger</td><td class="w">Ouvert</td><td class="w">Postes sans supplicant, certificats manquants, imprimantes à classer</td></tr>
+<tr><td>3. Pilote</td><td class="w">Fermé sur un étage</td><td class="w">VLAN attribué par RADIUS, quarantaine active</td></tr>
+<tr><td>4. Généralisation</td><td class="w">Fermé partout</td><td class="w">Étage par étage, avec un plan de retour</td></tr></table>
+<ul><li>Prévoyez le cas où RADIUS ne répond plus : les deux appliances sont déclarées sur chaque switch, avec un comportement de secours choisi à l'avance <span class="tag">à valider</span>.</li><li>Les ports vers les autres switchs, les APs, les serveurs et le firewall ne passent jamais en 802.1X.</li></ul></div>
+<div class="step chk"><h3>6. Vérifications</h3>
+<label><input type="checkbox"><span><code>show authentication sessions</code> : un poste de test est « authorized » avec sa méthode (dot1x ou mab)</span></label>
+<label><input type="checkbox"><span>Le switch joint les deux appliances (<code>show aaa servers</code>)</span></label>
+<label><input type="checkbox"><span>Une imprimante passe bien en MAB et reçoit le VLAN 50</span></label>
+<label><input type="checkbox"><span>Un client Wi-Fi s'authentifie et reçoit le VLAN 20 ; un invité reste dans le VLAN 60</span></label>
+<label><input type="checkbox"><span>Une CoA de test déplace un poste vers la quarantaine, puis le ramène</span></label>
+<label><input type="checkbox"><span>Pare-feu : UDP 1812, 1813 vers les appliances et UDP 3799 depuis elles sont ouverts</span></label></div>`},
+
+{k:"Flux interactifs",lead:"Suivez un paquet dans l'architecture, étape par étape. La topologie ci-dessus s'illumine.",body:`
+<div class="fl" id="fl"></div>
+<div class="ctl"><button id="bplay" class="pri">&#9654; Lecture</button><button id="brep">&#8635; Rejouer</button><button id="fp" aria-label="Étape précédente">&#8249; Précédent</button><button id="fn" aria-label="Étape suivante">Suivant &#8250;</button><label class="cam"><input type="checkbox" id="cam" checked> Zoom automatique</label><label>Vitesse <select id="spd"><option value="0.5">0,5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></label></div>
+<div class="dots" id="dots"></div>
+<div class="fgrid"><div class="tx"><div class="cnt" id="fc"></div><div id="ft"></div></div><div class="tx"><div class="cnt">Le paquet</div><table id="pkt-t"></table></div><div class="tx"><div class="cnt">État des équipements</div><table id="tb-t"></table></div></div>`},
+
+{k:"Configuration complète",lead:"Tous les blocs de configuration du site, des switchs aux services, copiables.",body:`
+<div class="step"><h3>Distribution</h3><div class="code"><pre data-c="span"></pre></div><div class="code"><pre data-c="mgmt"></pre></div><div class="code"><pre data-c="dhcp"></pre></div></div>
+<div class="step"><h3>Tous les switchs et le routage</h3><div class="code"><pre data-c="snmp"></pre></div><div class="code"><pre data-c="ospf"></pre></div></div>
+<div class="step"><h3>Contrôleur Wi-Fi</h3><div class="code"><pre data-c="wlc"></pre></div></div>
+<div class="step"><h3>Firewall</h3><div class="code"><pre data-c="fw"></pre></div></div>
+<div class="step"><h3>RADIUS / CoA (scénario 802.1X, plus tard)</h3><div class="code"><pre data-c="coa"></pre></div></div>
+<div class="step"><h3>ESXi</h3><div class="code"><pre data-c="ntp"></pre></div></div>
+<div class="step"><h3>Usine OT / IoT</h3><div class="code"><pre data-c="otspan"></pre></div></div>
+<div class="step"><h3>Agence SD-WAN</h3><div class="code"><pre data-c="lyospan"></pre></div><div class="code"><pre data-c="sdwan"></pre></div><div class="code"><pre data-c="fwbranch"></pre></div></div>
+<div class="step"><h3>802.1X</h3><div class="code"><pre data-c="dot1x"></pre></div><div class="code"><pre data-c="wlan"></pre></div></div>
+<div class="step"><h3>Nomades VPN</h3><div class="code"><pre data-c="vpn"></pre></div></div>
+<div class="step"><h3>Azure</h3><div class="code"><pre data-c="az"></pre></div></div>
+<div class="step"><h3>Site : DHCP, annuaire et DNS</h3><div class="code"><pre data-c="dhcpsrv"></pre></div><div class="code"><pre data-c="adcfg"></pre></div></div>
+<div class="step"><h3>Appliance physique 6140</h3><div class="code"><pre data-c="hwsw"></pre></div><div class="code"><pre data-c="hwsheet"></pre></div></div>
+<div class="step"><h3>Sécurité de la gestion</h3><div class="code"><pre data-c="fsacl"></pre></div></div>
+<div class="step"><h3>Paramètres de la Console</h3><div class="code"><pre data-c="consolesheet"></pre></div></div>
+<div class="note">Remplacez les valeurs entre chevrons par vos secrets. Ces configurations sont des modèles : testez-les d'abord en laboratoire et adaptez noms de ports, plateformes et VLAN.</div>`}
+];
+const OFF=PLAT.length;const P=PLAT.concat(P0);
+P[OFF].g="Mise en œuvre (lab pas à pas)";P[OFF].k="Contexte du lab";
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let cur=0,done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('fs-done3')||'[]'))}catch(e){}
+const nav=$('#nav'),ph=$('#phases'),topo=$('#topo');
+P.forEach((p,i)=>{
+ const b=document.createElement('button');if(p.g){const h=document.createElement('div');h.className='grp';h.textContent=p.g;nav.appendChild(h)}b.innerHTML='<span class="n">'+(i+1)+'</span><span>'+p.k+'</span>';b.onclick=()=>go(i);nav.appendChild(b);
+ const s=document.createElement('section');s.className='phase';
+ s.innerHTML='<h2>'+(i>OFF?('Mise en œuvre '+(i-OFF)+' - '):'')+p.k+'</h2><p class="lead">'+p.lead+'</p>'+p.body+
+  '<div class="pager"><button '+(i?'':'style="visibility:hidden"')+' data-d="-1">Précédent</button><button class="pri" data-d="1">'+(i<P.length-1?'Phase terminée, suivante':'Terminer')+'</button></div>';
+ ph.appendChild(s);
+});
+$$('pre[data-c]').forEach(e=>e.textContent=CFG[e.dataset.c]);
+$$('.code').forEach(c=>{const b=document.createElement('button');b.textContent='Copier';b.onclick=async()=>{try{await navigator.clipboard.writeText(c.querySelector('pre').textContent);b.textContent='Copié';}catch(e){const r=document.createRange();r.selectNodeContents(c.querySelector('pre'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Sélectionné : Ctrl+C';}setTimeout(()=>b.textContent='Copier',1800)};c.appendChild(b)});
+$$('.pager button').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(d>0){done.add(cur);try{localStorage.setItem('fs-done3',JSON.stringify([...done]))}catch(e){}}go(Math.min(P.length-1,Math.max(0,cur+d)))});
+
+const SVG=document.querySelector('#topo svg');
+const asp=()=>{const r=SVG.getBoundingClientRect();return r.width>50&&r.height>50?r.width/r.height:1100/760};
+const WORLD={x:-10,y:-430,w:1556,h:1130};
+let vb={x:-107.4,y:-470,w:1750.8,h:1210},vbAnim=0;
+const nrm=a=>(a||[]).map(e=>e.replace(/^~/,''));
+function focusTopo(nodes,edges){
+ const all=$$('.nd,.ed');
+ if(!nodes){topo.classList.remove('focus');all.forEach(x=>x.classList.remove('hl'));return}
+ const ids=nodes.concat(nrm(edges));
+ topo.classList.add('focus');
+ all.forEach(x=>x.classList.toggle('hl',ids.includes(x.id)));
+}
+function boxOf(ids){
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,n=0;
+ nrm(ids).forEach(id=>{if(id==='n-inet'||id.indexOf('e-thru')===0)return;const el=document.getElementById(id);if(!el||!el.getBBox)return;const b=el.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height);n++});
+ return n?{x:x0,y:y0,w:x1-x0,h:y1-y0}:null;
+}
+function fitBox(b,minW){
+ const A=asp();let w=Math.max(b.w+70,minW||0),h=b.h+70;const cx=b.x+b.w/2,cy=b.y+b.h/2;
+ if(w/h>A)h=w/A;else w=h*A;
+ return{x:cx-w/2,y:cy-h/2,w:w,h:h};
+}
+function setVB(v){vb=v;SVG.setAttribute('viewBox',v.x.toFixed(1)+' '+v.y.toFixed(1)+' '+v.w.toFixed(1)+' '+v.h.toFixed(1));topo.classList.toggle('ov',v.w>1500)}
+function viewTo(t){
+ const my=++vbAnim,f={x:vb.x,y:vb.y,w:vb.w,h:vb.h};
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){setVB(t);return}
+ const t0=performance.now(),D=600,ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+ const fr=now=>{if(my!==vbAnim)return;const k=Math.min(1,(now-t0)/D),e=ease(k);
+  setVB({x:f.x+(t.x-f.x)*e,y:f.y+(t.y-f.y)*e,w:f.w+(t.w-f.w)*e,h:f.h+(t.h-f.h)*e});if(k<1)requestAnimationFrame(fr)};
+ requestAnimationFrame(fr);
+}
+const worldView=()=>fitBox(WORLD,0);
+function viewIds(ids){const b=boxOf(ids);viewTo(b?fitBox(b,560):worldView())}
+function go(i){
+ cur=i;$$('.phase').forEach((s,j)=>s.classList.toggle('on',j===i));
+ $$('#nav button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('done',done.has(j))});
+ $('#bar').style.width=(done.size/P.length*100)+'%';
+ stop();topo.classList.toggle('sticky',i===FIDX);
+ topo.style.display=(i<OFF&&!PLAT[i].tn)?'none':'';
+ if(i<OFF){const t=PLAT[i].tn;if(t){focusTopo(t,t);viewIds(t)}}
+ else if(i===OFF||i===OFF+1||i===P.length-1){focusTopo(null);viewTo(worldView())}
+ else if(i===FIDX){setFlow(fi,0)}
+ else{const ids=$$('.nd,.ed').filter(x=>(x.dataset.p||'').split(' ').includes(String(i-OFF))).map(x=>x.id);focusTopo(ids,ids);viewIds(ids)}
+ scrollTo({top:0,behavior:'smooth'});
+ try{history.replaceState(null,'','#phase-'+i)}catch(e){}
+}
+let fi=0,si=0,tok=0,playing=false;
+const fl=$('#fl');FLOWS.forEach((f,i)=>{const b=document.createElement('button');b.textContent=f.n;b.onclick=()=>{stop();setFlow(i,0)};fl.appendChild(b)});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const spd=()=>+$('#spd').value;
+function stop(){playing=false;tok++;$('#bplay').innerHTML='&#9654; Lecture'}
+function fillT(id,rows){const t=$(id);t.innerHTML='';rows.forEach(r=>{const tr=document.createElement('tr');r.forEach(c=>{const td=document.createElement('td');td.className='w';td.textContent=c;tr.appendChild(td)});t.appendChild(tr)});if(!rows.length){t.innerHTML='<tr><td class="w">Aucun changement à cette étape.</td></tr>'}}
+function setFlow(i,s){fi=i;si=s;const f=FLOWS[i],st=f.steps[s];
+ $$('#fl button').forEach((b,j)=>b.classList.toggle('on',j===i));
+ $('#fc').textContent='Étape '+(s+1)+' sur '+f.steps.length;$('#ft').textContent=st.t;
+ fillT('#pkt-t',st.pk||[]);fillT('#tb-t',st.tb||[]);
+ const d=$('#dots');d.innerHTML='';f.steps.forEach((_,k)=>{const b=document.createElement('button');b.className=k===s?'on':(k<s?'past':'');b.setAttribute('aria-label','Étape '+(k+1));b.onclick=()=>{stop();setFlow(fi,k)};d.appendChild(b)});
+ focusTopo(st.n,st.e);
+ {const cm=$('#cam');if(cm&&cm.checked)viewIds(st.n.concat(st.e));else viewTo(worldView())}
+ $('#pkt').setAttribute('cx',-9999);$('#pkt').setAttribute('cy',-9999);
+}
+async function moveAlong(edgeIds,myTok){
+ const pk=$('#pkt');
+ for(const raw of edgeIds){const rev=raw.charAt(0)==='~',id=rev?raw.slice(1):raw;const ed=document.getElementById(id);if(!ed||!ed.getTotalLength)continue;
+  const L=ed.getTotalLength(),dur=Math.max(450,Math.min(1500,L*3))/spd();
+  const at=k=>ed.getPointAtLength(rev?(1-k)*L:k*L);
+  const put=p=>{pk.setAttribute('cx',p.x);pk.setAttribute('cy',p.y);pk.setAttribute('r',Math.max(6,Math.min(16,vb.w/110)))};
+  if(reduce()){put(at(1));await sleep(300);continue}
+  const t0=performance.now();
+  await new Promise(res=>{const fr=now=>{if(myTok!==tok){res();return}const k=Math.min(1,(now-t0)/dur);put(at(k));if(k<1)requestAnimationFrame(fr);else res()};requestAnimationFrame(fr)});
+  if(myTok!==tok)return}
+}
+async function play(from){
+ const my=++tok;playing=true;$('#bplay').innerHTML='&#10074;&#10074; Pause';
+ const f=FLOWS[fi];
+ for(let s=from;s<f.steps.length;s++){
+  if(my!==tok)return;setFlow(fi,s);
+  await moveAlong(f.steps[s].e,my);if(my!==tok)return;
+  await sleep(1900/spd());
+ }
+ if(my===tok){playing=false;$('#bplay').innerHTML='&#9654; Lecture'}
+}
+$('#bplay').onclick=()=>{if(playing){stop()}else{play(si>=FLOWS[fi].steps.length-1?0:si)}};
+$('#brep').onclick=()=>{stop();play(0)};
+$('#fn').onclick=()=>{stop();setFlow(fi,Math.min(FLOWS[fi].steps.length-1,si+1));moveAlong(FLOWS[fi].steps[si].e,tok)};
+$('#fp').onclick=()=>{stop();setFlow(fi,Math.max(0,si-1));moveAlong(FLOWS[fi].steps[si].e,tok)};
+$('#spd').onchange=()=>{if(playing){const s=si;stop();play(s)}};
+addEventListener('keydown',e=>{if(cur===FIDX){if(e.key==='ArrowRight')$('#fn').click();if(e.key==='ArrowLeft')$('#fp').click();if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SELECT'){e.preventDefault();$('#bplay').click()}}});
+
+// ---- ajouts inspires de packetflows : tags de saut, bandeau d'annotation, panoramique
+const TAGMAP=[[/ESP|IPsec/,'IPsec'],[/CAPWAP/,'CAPWAP'],[/RADIUS|EAP/,'RADIUS / EAP'],[/SNMP/,'SNMP v3'],[/RSPAN/,'RSPAN'],[/SPAN|copie/,'SPAN'],[/DHCP/,'DHCP'],[/LDAPS|636/,'LDAPS'],[/802\.1Q|balis/,'802.1Q'],[/CoA|3799/,'CoA'],[/API|HTTPS|443/,'HTTPS / API'],[/2200/,'Canal EM'],[/S7|Modbus|EtherNet\/IP/,'Protocole OT'],[/IKE|VPN/,'VPN'],[/SD-WAN|overlay/i,'Overlay SD-WAN']];
+function hopTags(st){const t=(st.t||'')+' '+(st.pk||[]).map(r=>r.join(' ')).join(' ');const o=[];TAGMAP.forEach(m=>{if(m[0].test(t)&&o.indexOf(m[1])<0)o.push(m[1])});return o.slice(0,5)}
+(function(){
+ const ft=$('#ft');if(!ft)return;
+ const d=document.createElement('div');d.id='ftags';d.className='hops';ft.parentNode.appendChild(d);
+ const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g');g.id='ann';
+ g.innerHTML='<rect rx="6"/><text></text>';SVG.appendChild(g);
+ window.annUpdate=function(){
+  const on=cur===FIDX,st=FLOWS[fi].steps[si];g.style.display=on?'':'none';if(!on)return;
+  const fs=Math.max(9,vb.w/62),tx=g.querySelector('text'),rc=g.querySelector('rect');
+  tx.textContent='Étape '+(si+1)+'/'+FLOWS[fi].steps.length+'  ·  '+hopTags(st).join(' · ');
+  tx.setAttribute('font-size',fs);tx.setAttribute('fill','#fff');tx.setAttribute('font-family','Arial');tx.setAttribute('font-weight','700');
+  const x=vb.x+vb.w*0.015,y=vb.y+vb.h-fs*1.1;tx.setAttribute('x',x+fs*.6);tx.setAttribute('y',y);
+  const w=tx.getComputedTextLength()+fs*1.2;rc.setAttribute('x',x);rc.setAttribute('y',y-fs*1.15);rc.setAttribute('width',w);rc.setAttribute('height',fs*1.6);rc.setAttribute('fill','#002F70');rc.setAttribute('opacity','.92');
+ };
+ const sf=setFlow;
+ window.setFlow=function(i,s){sf(i,s);const st=FLOWS[i].steps[s];d.innerHTML=hopTags(st).map(t=>'<span>'+t+'</span>').join('');annUpdate()};
+ const sv=setVB;window.setVB=function(v){sv(v);annUpdate()};
+ // panoramique par glisser
+ let dr=null;
+ SVG.style.cursor='grab';SVG.style.touchAction='pan-y';
+ SVG.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y};vbAnim++;SVG.setPointerCapture(e.pointerId);SVG.style.cursor='grabbing'});
+ SVG.addEventListener('pointermove',e=>{if(!dr)return;const r=SVG.getBoundingClientRect(),k=Math.max(vb.w/r.width,vb.h/r.height);setVB({x:dr.vx-(e.clientX-dr.x)*k,y:dr.vy-(e.clientY-dr.y)*k,w:vb.w,h:vb.h})});
+ const up=()=>{dr=null;SVG.style.cursor='grab'};SVG.addEventListener('pointerup',up);SVG.addEventListener('pointercancel',up);
+})();
+
+// ---- pastilles d'en-tetes collees au paquet + progression
+(function(){
+ const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g');g.id='hdr';SVG.appendChild(g);
+ const COL={Eth:'#b45309',VLAN:'#0369a1','802.1Q':'#0369a1',IPv4:'#1e5a96',UDP:'#6d28d9',TCP:'#0f766e',RADIUS:'#be185d',EAP:'#be185d',DHCP:'#0f766e',SNMP:'#0f766e',ESP:'#6d28d9',IPsec:'#6d28d9',CAPWAP:'#6d28d9',HTTPS:'#0f766e',CoA:'#be185d',SPAN:'#475569'};
+ function layers(st){const L=['Eth'];const t=(st.t||'')+' '+(st.pk||[]).map(r=>r.join(' ')).join(' ');
+  if(/802\.1Q|VLAN/.test(t))L.push('802.1Q');L.push('IPv4');
+  [[/ESP|IPsec|IKE/,'ESP'],[/CAPWAP/,'CAPWAP'],[/RADIUS|1812|1813/,'RADIUS'],[/EAP/,'EAP'],[/CoA|3799/,'CoA'],[/DHCP/,'DHCP'],[/SNMP/,'SNMP'],[/HTTPS|443|API/,'HTTPS'],[/TCP|2200|636/,'TCP'],[/UDP/,'UDP']].forEach(m=>{if(m[0].test(t)&&L.indexOf(m[1])<0&&L.length<5)L.push(m[1])});return L}
+ window.hdrDraw=function(){
+  const pk=$('#pkt'),x=+pk.getAttribute('cx'),y=+pk.getAttribute('cy');
+  if(cur!==FIDX||x<-999){g.style.display='none';return}
+  g.style.display='';const st=FLOWS[fi].steps[si],L=layers(st),fs=Math.max(9,vb.w/70),h=fs*1.5;let ox=x-L.length*fs*3.1/2,html='';
+  L.forEach((n,i)=>{const w=fs*3.1;html+='<rect x="'+(ox+i*w)+'" y="'+(y-h-fs*1.6)+'" width="'+(w-1)+'" height="'+h+'" rx="2" fill="'+(COL[n]||'#334155')+'"/><text x="'+(ox+i*w+w/2)+'" y="'+(y-h-fs*1.6+h*0.68)+'" font-size="'+fs*.7+'" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="700">'+n+'</text>'});
+  g.innerHTML=html};
+ const ra=window.requestAnimationFrame;window.requestAnimationFrame=function(f){return ra(function(t){f(t);try{hdrDraw()}catch(e){}})};
+ const sf2=setFlow;window.setFlow=function(i,s){sf2(i,s);setTimeout(hdrDraw,50)};
+ // progression globale
+ const hd=document.querySelector('header,.hd,h1');const bar=document.createElement('div');bar.id='pbar';bar.style.cssText='position:fixed;left:0;top:0;height:3px;background:#009DEA;z-index:99;width:0;transition:width .3s';document.body.appendChild(bar);
+ const g0=go;window.go=function(i){g0(i);bar.style.width=(100*i/(P.length-1))+'%'};
+})();
+
+// ---- widgets plateforme
+(function(){
+ const g=document.querySelector('.gotoflux');if(g)g.onclick=()=>go(FIDX);
+ // explorateur de proprietes
+ const PR=[
+ ["IP Address","Réseau","Discover","DHCP, ARP, SPAN","10.10.20.57"],
+ ["MAC Address","Réseau","Discover","SPAN, SNMP du switch","00:1B:21:3A:7C:0E"],
+ ["Switch IP and Port Name","Réseau","Discover","SNMP / CLI (plugin Switch)","sw-par-acc-01 Gi1/0/14"],
+ ["Wireless AP / SSID","Réseau","Discover","Plugin Wireless (contrôleur 9800)","ap-par-02 / CORP"],
+ ["DHCP Hostname","Réseau","Discover","Relais DHCP / SPAN","PC-COMPTA-07"],
+ ["NIC Vendor","Classification","Classify","Préfixe constructeur de la MAC","Dell"],
+ ["Function","Classification","Classify","Politique de classification","Poste Windows"],
+ ["Network Function","Classification","Classify","Politique de classification","Équipement utilisateur"],
+ ["OS Fingerprint","Classification","Classify","Empreinte passive ou active","Windows 11"],
+ ["Vendor and Model","Classification","Classify","Combinaison d'indices","Siemens S7-1500"],
+ ["Open Ports","Classification","Classify","Sonde ou trafic observé","102, 443"],
+ ["HTTP User Agent","Classification","Classify","Trafic HTTP observé","iPhone iOS 17"],
+ ["Windows Manageable","Windows","Assess","Accès distant ou SecureConnector","Oui (domaine)"],
+ ["Antivirus Installed","Windows","Assess","Accès distant ou agent","Oui"],
+ ["Antivirus Update Date","Windows","Assess","Accès distant ou agent","il y a 9 jours"],
+ ["Missing Windows Updates","Windows","Assess","Accès distant ou agent","2 critiques"],
+ ["Running Services","Windows","Assess","Accès distant ou agent","RemoteRegistry"],
+ ["Local Administrators","Windows","Assess","Accès distant ou agent","Administrator, SRV-ADMIN"],
+ ["User","Annuaire","Classify","Authentification, AD, 802.1X","c.dubois"],
+ ["AD Group","Annuaire","Classify","Plugin annuaire (LDAP)","GRP-COMPTA"],
+ ["Authentication Method","Accès","Control","Plugin RADIUS (802.1X, MAB)","PEAP-MSCHAPv2"],
+ ["Compliance status","Gouvernance","Govern","Résultat de la politique","Non conforme"],
+ ["Last seen","Gouvernance","Govern","Dernière activité observée","il y a 3 min"],
+ ["Cloud instance / tags","Cloud","Discover","API Azure","vm-erp-prod / env=prod"]];
+ const col={Discover:'#009DEA',Classify:'#2563eb',Assess:'#7c3aed',Control:'#ea580c',Govern:'#059669'};
+ const tab=$('#ptab'),pq=$('#pq'),pf=$('#pf');if(tab){let f='';
+  ['Tous','Discover','Classify','Assess','Control','Govern'].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.className='pfb';b.onclick=()=>{f=n==='Tous'?'':n;rd()};pf.appendChild(b)});
+  function rd(){const q=(pq.value||'').toLowerCase();$$('.pfb').forEach(b=>b.classList.toggle('on',(b.textContent==='Tous'&&!f)||b.textContent===f));
+   tab.innerHTML='<tr><th>Propriété</th><th>Famille</th><th>Temps</th><th>Résolue par</th><th>Exemple</th></tr>'+PR.filter(r=>(!f||r[2]===f)&&(!q||r.join(' ').toLowerCase().includes(q))).map(r=>'<tr><td><b>'+r[0]+'</b></td><td class="w">'+r[1]+'</td><td class="w"><span class="chip" style="background:'+col[r[2]]+'">'+r[2]+'</span></td><td class="w">'+r[3]+'</td><td class="w">'+r[4]+'</td></tr>').join('')}
+  pq.oninput=rd;rd()}
+ // simulateur de politiques
+ const root=$('#pfw');if(!root)return;
+ const EP=[
+  {n:"PC-COMPTA-07 (poste Windows)",p:{ip:"10.10.20.57",os:"Windows 11",vendor:"Dell",ports:"135, 445, 3389",domain:"oui",user:"c.dubois",av:"obsolète",function:"?",zone:"?",vlan:"20"}},
+  {n:"Imprimante HP (étage 2)",p:{ip:"10.10.40.14",os:"embarqué",vendor:"HP",ports:"9100, 80, 443",domain:"non",user:"-",av:"-",function:"?",zone:"?",vlan:"40"}},
+  {n:"Automate Siemens (usine)",p:{ip:"10.30.1.11",os:"embarqué",vendor:"Siemens",ports:"102, 443",domain:"non",user:"-",av:"-",function:"?",zone:"?",vlan:"310"}},
+  {n:"Smartphone invité",p:{ip:"10.10.90.33",os:"iOS 17",vendor:"Apple",ports:"-",domain:"non",user:"-",av:"-",function:"?",zone:"?",vlan:"90"}},
+  {n:"Portable sans antivirus",p:{ip:"10.10.20.88",os:"Windows 10",vendor:"Lenovo",ports:"135, 445",domain:"oui",user:"m.leroy",av:"absent",function:"?",zone:"?",vlan:"20"}}];
+ const POL=[
+  {n:"1. Classification",scope:["Tous les équipements",p=>true],main:["Function n'est pas encore définie",p=>p.function==="?"],rules:[
+   ["Poste Windows : OS Windows",p=>/Windows/.test(p.os),["Function = Poste Windows"],{function:"Poste Windows"}],
+   ["Imprimante : port 9100",p=>/9100/.test(p.ports),["Function = Imprimante"],{function:"Imprimante"}],
+   ["Automate : fabricant Siemens + port 102",p=>p.vendor==="Siemens"&&/102/.test(p.ports),["Function = Automate (PLC)"],{function:"Automate (PLC)"}],
+   ["Mobile : OS iOS ou Android",p=>/iOS|Android/.test(p.os),["Function = Mobile"],{function:"Mobile"}],
+   ["Non correspondant",p=>true,["Function = Inconnu","Alerte"],{function:"Inconnu"}]]},
+  {n:"2. Corporate / Invité",scope:["Tous les équipements",p=>true],main:["Function est définie",p=>p.function!=="?"],rules:[
+   ["Corporate : poste du domaine",p=>p.domain==="oui",["Zone = Corporate"],{zone:"Corporate"}],
+   ["Objet connu : imprimante ou automate",p=>/Imprimante|Automate/.test(p.function),["Zone = Objets / OT","Garder le VLAN"],{zone:"Objets / OT"}],
+   ["Non correspondant : invité",p=>true,["Zone = Invité","VLAN 90 + portail captif"],{zone:"Invité",vlan:"90"}]]},
+  {n:"3. Conformité Windows",scope:["Zone Corporate",p=>p.zone==="Corporate"],main:["Function = Poste Windows",p=>p.function==="Poste Windows"],rules:[
+   ["Conforme : antivirus à jour",p=>p.av==="à jour",["Aucune action"],{}],
+   ["Antivirus obsolète",p=>p.av==="obsolète",["Mail à l'utilisateur","Redirection page de mise à jour"],{}],
+   ["Sans antivirus",p=>p.av==="absent",["VLAN quarantaine 999","CoA RADIUS"],{vlan:"999"}]]}];
+ let ei=0,k=0,steps=[],auto=null;
+ function build(){steps=[];const p=Object.assign({},EP[ei].p);
+  steps.push({t:"Un équipement apparaît : l'inventaire contient ses propriétés de base.",p:Object.assign({},p),pi:-1,ev:{}});
+  const ev={};
+  POL.forEach((po,pi)=>{
+   const sc=po.scope[1](p);steps.push({t:po.n+" - portée : « "+po.scope[0]+" » → "+(sc?"dans la portée":"hors portée, politique ignorée"),p:Object.assign({},p),pi,ev:Object.assign({},ev),hl:'scope',ok:sc});
+   if(!sc){ev[pi+'x']='skip';return}
+   const mn=po.main[1](p);steps.push({t:po.n+" - règle principale : « "+po.main[0]+" » → "+(mn?"vraie, on évalue les sous-règles":"fausse, équipement non pertinent"),p:Object.assign({},p),pi,ev:Object.assign({},ev),hl:'main',ok:mn});
+   if(!mn){ev[pi+'x']='skip';return}
+   for(let ri=0;ri<po.rules.length;ri++){const r=po.rules[ri],m=r[1](p);
+    if(!m){ev[pi+'-'+ri]='f';steps.push({t:po.n+" - sous-règle « "+r[0]+" » → fausse, on passe à la suivante",p:Object.assign({},p),pi,ri,ev:Object.assign({},ev),ok:false});continue}
+    ev[pi+'-'+ri]='t';Object.assign(p,r[3]);ev[pi+'x']='done';
+    steps.push({t:po.n+" - sous-règle « "+r[0]+" » → vraie. Actions : "+r[2].join(", ")+". Les sous-règles suivantes sont ignorées.",p:Object.assign({},p),pi,ri,ev:Object.assign({},ev),ok:true,chg:Object.keys(r[3])});break}});
+  steps.push({t:"Fin du parcours. L'équipement sera réévalué à chaque changement de propriété et à intervalle régulier.",p:Object.assign({},p),pi:-1,ev:Object.assign({},ev),fin:true})}
+ root.innerHTML='<div class="ctl" id="pe"></div><div id="pp" class="pp"></div><div class="pfn" id="pn"></div><div class="ctl"><button id="pb1">‹ Précédent</button><button id="pb2" class="pri">Suivant ›</button><button id="pb3">Lecture auto</button><button id="pb4">Rejouer</button><span id="pc"></span></div><div class="pfl" id="pl"></div><table id="pt"></table>';
+ EP.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e.n;b.className='pfb';b.onclick=()=>{ei=i;k=0;stopA();build();rend()};$('#pe').appendChild(b)});
+ function stopA(){if(auto){clearInterval(auto);auto=null;$('#pb3').textContent='Lecture auto'}}
+ function rend(){const s=steps[k];$$('#pe .pfb').forEach((b,i)=>b.classList.toggle('on',i===ei));
+  $('#pc').textContent='Étape '+(k+1)+' / '+steps.length;$('#pl').textContent=s.t;
+  $('#pp').innerHTML=POL.map((po,pi)=>{const act=s.pi===pi,st=s.ev[pi+'x'];
+   return '<div class="pcard'+(act?' act':'')+(st==='skip'?' skip':'')+'"><b>'+po.n+'</b><div class="pr'+(act&&s.hl==='scope'?' cur':'')+'">Portée : '+po.scope[0]+'</div><div class="pr'+(act&&s.hl==='main'?' cur':'')+'">Règle principale : '+po.main[0]+'</div>'+
+   po.rules.map((r,ri)=>{const e=s.ev[pi+'-'+ri],c=act&&s.ri===ri;return '<div class="pr sub '+(e==='t'?'t':e==='f'?'f':'')+(c?' cur':'')+'">'+(e==='t'?'✔ ':e==='f'?'✘ ':'')+r[0]+'</div>'}).join('')+'</div>'}).join('');
+  const prev=k?steps[k-1].p:{};$('#pt').innerHTML='<tr><th>Propriété</th><th>Valeur</th></tr>'+[["IP","ip"],["Système","os"],["Fabricant","vendor"],["Ports ouverts","ports"],["Membre du domaine","domain"],["Utilisateur","user"],["Antivirus","av"],["Function (classification)","function"],["Zone (politique 2)","zone"],["VLAN","vlan"]].map(r=>'<tr class="'+(prev[r[1]]!==undefined&&prev[r[1]]!==s.p[r[1]]?'chg':'')+'"><td><b>'+r[0]+'</b></td><td class="w">'+s.p[r[1]]+'</td></tr>').join('');
+  $('#pb1').disabled=!k;$('#pb2').disabled=k>=steps.length-1}
+ $('#pb1').onclick=()=>{stopA();k=Math.max(0,k-1);rend()};$('#pb2').onclick=()=>{stopA();k=Math.min(steps.length-1,k+1);rend()};
+ $('#pb4').onclick=()=>{stopA();k=0;rend()};
+ $('#pb3').onclick=()=>{if(auto){stopA();return}$('#pb3').textContent='Pause';if(k>=steps.length-1)k=0;rend();auto=setInterval(()=>{if(k>=steps.length-1){stopA();return}k++;rend()},1700)};
+ build();rend();
+})();
+const h=location.hash.match(/^#phase-(\d+)$/);go(h&&+h[1]<P.length?+h[1]:0);
+</script>
+</body>
+</html>
